@@ -122,7 +122,7 @@ dialog .close{margin-top:16px;height:32px;padding:0 16px;background:var(--text);
 #grip.side::before{width:4px;height:56px}
 .touch #follow{display:none}
 .touch #bar button,.touch .strip :is(button,a.btn){touch-action:manipulation}
-#more,.pl{display:none}
+#bar #more,.pl{display:none}
 
 /* ── 手機：第一排放看的時候會用到的，其餘收在「更多」裡 ── */
 .phone{--strip-h:44px;font-size:14px}
@@ -136,7 +136,7 @@ dialog .close{margin-top:16px;height:32px;padding:0 16px;background:var(--text);
 .phone #play{font-size:0!important;gap:0}
 .phone.playing #play,.phone:not(.playing) #pause{display:none}
 .phone #bar .grp:has(#more){order:2}
-.phone #more{display:inline-flex}
+.phone #bar #more{display:inline-flex}
 .phone #more[aria-expanded=true]{background:var(--raise)}
 .phone #bar .grp:has(#mine){order:6;flex:1 1 100%}
 .phone #layouts,.phone #fits,.phone label.grp,.phone #tools{order:5;flex:1 1 100%;display:none}
@@ -323,8 +323,8 @@ const youtube = {
           e.data === 153 ? 'YouTube 收不到這一頁的網址（錯誤 153）' :
           e.data === 100 ? '找不到影片，可能已刪除或設為私人' :
           e.data === 2 ? '連結裡的影片或清單代號不對' :
-          src.k === 'channel' && src.live ? '這個頻道現在沒有可播放的直播' :
-          e.data === 101 || e.data === 150 ? '這部影片不開放在 YouTube 以外播放' : `播放器出錯（代碼 ${e.data}）`),
+          src.k === 'channel' && src.live && !pl?.getVideoData?.().isLive ? '這個頻道現在沒有可播放的直播' :
+          e.data === 101 || e.data === 150 ? 'YouTube 不讓這部影片在這裡播放，可以到 YouTube 看' : `播放器出錯（代碼 ${e.data}）`),
       } });
     }, () => dead || on.error('YouTube 控制元件載入失敗，音源切換暫時不能用'));
     const call = (m, ...a) => { if (ready) try { return pl[m](...a); } catch { /* 播放器正在重載 */ } };
