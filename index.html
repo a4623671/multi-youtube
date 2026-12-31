@@ -31,7 +31,7 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;disp
 
 body{display:flex;flex-direction:column}
 
-/* 控制列：平常一排，按「版型」或「設定」才多一排。多的那排會把牆往下推，不蓋住播放器 */
+/* 工具列：平常一排，按「版型」或「設定」才多一排。多的那排會把牆往下推，不蓋住播放器 */
 #bar{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:0 20px;padding:4px 10px;background:var(--bar);position:relative;z-index:3}
 .grp{display:flex;align-items:center;gap:4px}
 .lbl{color:var(--dim);margin-right:4px;white-space:nowrap}
@@ -44,6 +44,7 @@ body{display:flex;flex-direction:column}
 #audios button{font:600 15px var(--num);color:var(--dim);background:var(--strip)}
 #audios button.has{color:var(--text)}
 #bar #audios button[aria-pressed=true]:not(:disabled){background:var(--on);color:var(--on-text)}
+#audios button.swap{box-shadow:inset 0 -3px var(--on)}
 #audios button.mute{font:14px var(--ui)}
 #bar #audios button.mute[aria-pressed=true]{background:var(--raise);color:var(--text)}
 .sub{order:9;flex:1 1 100%;display:none;flex-wrap:wrap;align-items:center;gap:4px 20px;padding:6px 0 2px;margin-top:4px;border-top:1px solid var(--rule)}
@@ -54,6 +55,7 @@ body{display:flex;flex-direction:column}
 #bar #layouts button[aria-pressed=true]{color:var(--text)} #layouts button[aria-pressed=true] svg{fill:var(--text)}
 #fits button[aria-pressed=true]{background:var(--raise);box-shadow:inset 0 -2px var(--text)}
 #gap{width:120px;accent-color:var(--text);height:20px;margin:0}
+#hidel{cursor:pointer;gap:8px} #hide{width:18px;height:18px;margin:0;accent-color:var(--text)} .touch #hidel{min-height:44px} .touch #hide{width:22px;height:22px}
 #gapv{font:12px var(--num);width:4.2ch;text-align:right}
 #msg{flex:1 1 60px;min-width:0;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #msg.bad{color:var(--bad)}
@@ -119,10 +121,10 @@ body{display:flex;flex-direction:column}
 .seamless .empty{border-color:#1a1d1b}
 
 /* 無縫模式：工具列收到畫面外，不蓋在播放器上面 */
-.seamless{display:block}
-.seamless #bar{position:absolute;left:0;right:0;top:0;transform:translateY(-100%);transition:transform .14s ease-out}
-.seamless.peek #bar{transform:none}
-.seamless #stage{position:absolute;inset:0}
+.tuck{display:block}
+.tuck #bar{position:absolute;left:0;right:0;top:0;transform:translateY(-100%);transition:transform .14s ease-out}
+.tuck.peek #bar{transform:none}
+.tuck #stage{position:absolute;inset:0}
 .seamless:not(.nums):not(.handles) .strip{display:none}
 
 dialog{background:var(--bar);color:var(--text);border:1px solid var(--rule);border-radius:3px;padding:20px 24px;width:min(620px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto}
@@ -152,7 +154,7 @@ dialog .close{margin-top:16px;height:32px;padding:0 16px;background:var(--text);
 .phone #bar>.grp{flex:1 1 auto} .phone #bar>.grp:has(>#play){flex:2 1 auto} .phone #bar #ask{min-width:30px} .phone #bar>.grp>button{flex:1;flex-direction:column;gap:2px;font-size:11px;line-height:14px;padding:0 1px} .phone #lay svg{height:18px}
 .phone #bar .grp:has(>#audios){order:2;flex:1 1 70%} .phone #homeg{order:2;flex:0 0 62px!important}
 .phone #audios{flex:1;min-width:0} .phone #audios button{flex:1 1 0;font-size:17px} .phone #audios .mute{font-size:14px}
-.phone .grp:has(>#audios)>.lbl,.phone #hide{display:none}
+.phone .grp:has(>#audios)>.lbl{display:none}
 .phone #bar .grp:has(>#mine:not([hidden])){order:3;flex:1 1 100%}
 .phone #layouts button:not([data-ph]){display:none}
 .phone #layouts button{flex:1}
@@ -175,8 +177,8 @@ dialog .close{margin-top:16px;height:32px;padding:0 16px;background:var(--text);
 body{--pw:0px}
 body.panel{--pw:clamp(320px,22vw,460px)}
 #stage{margin-right:var(--pw)}
-.seamless #stage{margin:0;right:var(--pw)}
-.seamless #bar{right:var(--pw)}
+.tuck #stage{margin:0;right:var(--pw)}
+.tuck #bar{right:var(--pw)}
 #panel{position:fixed;right:0;top:var(--bh,0px);bottom:0;width:var(--pw);display:flex;flex-direction:column;background:var(--bar);border-left:1px solid var(--rule);z-index:2;animation:slide .14s ease-out}
 @keyframes slide{from{transform:translateX(40px);opacity:0}}
 #panel button{min-height:28px}
@@ -197,7 +199,7 @@ body.guide{--pw:clamp(340px,26vw,620px)}
 #guide dl{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;margin:0} #guide dt{font:13px var(--num)} #guide dd{margin:0}
 .phone.guide{--pw:0px;display:block;overflow-y:auto}
 .phone.guide #stage{height:calc(100% - var(--bh,0px))}
-.phone.guide.seamless #stage{position:relative;inset:auto;height:100%}
+.phone.guide.tuck #stage{position:relative;inset:auto;height:100%}
 .phone #guide{position:relative;top:auto;width:100%;border-left:0;overflow:visible;animation:none;font-size:15px}
 .touch #gclose{width:44px;height:44px}
 /* 排版：卡片代表每一格，不是播放器，所以整張都能拖 */
@@ -305,7 +307,7 @@ body.phone.panel{--pw:0px}
 </style>
 </head>
 <body>
-<header id="bar" aria-label="控制列">
+<header id="bar" aria-label="工具列">
   <div class="grp"><button id="lay" aria-expanded="false" title="選擇版型"><svg viewBox="0 0 24 16" aria-hidden="true"></svg>版型</button></div>
   <div class="grp"><button id="pick" aria-expanded="false" title="選頻道和影片（L）"><svg class="i"><use href="#i-list"/></svg>選台</button></div>
   <div class="grp"><button id="arrange" aria-expanded="false" title="排好每一格固定的位置"><svg class="i"><use href="#i-arr"/></svg>排版</button></div>
@@ -326,12 +328,12 @@ body.phone.panel{--pw:0px}
       <button data-fit="stretch" title="拉滿格子，畫面會變形">填滿</button></div>
     <label class="grp"><span class="lbl">線寬</span><input id="gap" type="range" min="0" max="24" step="1"><output id="gapv" for="gap"></output></label>
     <div class="grp" id="tools">
-      <button id="share">複製分享連結</button>
-      <button id="hide" title="再推到最上緣就會出現（H）">隱藏控制列</button></div>
+      <button id="share">複製分享連結</button></div>
+    <label class="grp" id="hidel"><input id="hide" type="checkbox">自動隱藏工具列</label>
   </div>
 </header>
 <p id="intro" hidden></p>
-<main id="stage"><h1 class="sr">監看牆：同時看多個 YouTube</h1><div id="wall"></div><button id="grip" aria-label="顯示控制列"></button></main>
+<main id="stage"><h1 class="sr">監看牆：同時看多個 YouTube</h1><div id="wall"></div><button id="grip" aria-label="顯示工具列"></button></main>
 <aside id="arr" aria-label="排版" hidden>
   <h2>排版</h2><p>拖卡片換位置，排好按「完成」。</p>
   <div id="cards"></div>
@@ -341,15 +343,17 @@ body.phone.panel{--pw:0px}
 <aside id="guide" aria-labelledby="gt" tabindex="-1" hidden>
   <div class="gh"><h2 id="gt">使用說明</h2><button id="gclose" title="關閉（Esc）" aria-label="關閉使用說明"><svg class="i"><use href="#i-x"/></svg></button></div>
   <div id="sketch"></div>
-  <ol class="pts"><li><b>A</b><p><strong>版型</strong>選幾格，或一大格配幾個小格。</p></li><li><b>B</b><p><strong>選台</strong>從我的清單或頻道挑影片，放進你選的格子。影片旁的加號把它存進清單。</p></li><li><b>C</b><p><strong>排版</strong>拖卡片排好，按「完成」，順序就固定。</p></li><li><b>D</b><p><strong>全部播放、全部暫停</strong>一次管所有格子。</p></li><li><b>E</b><p><strong>聲音</strong>數字是格子的位置，按哪個就聽哪格。大畫面永遠是 1。<span class="keys">滑鼠移上去，每格會顯示自己的號碼。</span><span class="fingers">再點一次同一個就靜音。</span></p></li><li><b>F</b><p><strong>回原位</strong>有對調時才會出現，按了就回到固定的順序。</p></li><li><b>G</b><p><strong>全螢幕</strong>畫面拼滿螢幕。<span class="keys">滑鼠推到最上緣或按 N，控制列和名字會再出現。</span><span class="fingers">點邊上的短橫條，控制列和名字會再出現。</span></p></li><li><b>H</b><p><strong>名字</strong><span class="keys">雙擊小畫面的名字，換到大畫面；拖到另一格放開，兩格對調。</span><span class="fingers">小畫面的名字點兩下，換到大畫面；長按再拖到另一格，兩格對調。</span>一次只換一組，換別的時前一組會先回去。</p></li><li><b>I</b><p><strong>影片</strong>點影片只會播放或暫停那一部。</p></li><li><b>J</b><p><strong>子母畫面</strong><span class="keys">按了就開一個浮在其他視窗上面的小視窗，播有聲音的那一格。左右箭頭換台，關掉就回到原來的格子。</span><span class="fingers">Android：按影片角落的全螢幕，再按手機的主畫面鍵，影片會縮成浮動小視窗。</span></p></li></ol>
+  <ol class="pts"><li><b>A</b><p><strong>版型</strong>選幾格，或一大格配幾個小格。</p></li><li><b>B</b><p><strong>選台</strong>從我的清單或頻道挑影片，放進你選的格子。影片旁的加號把它存進清單。</p></li><li><b>C</b><p><strong>排版</strong>拖卡片排好，按「完成」，順序就固定。</p></li><li><b>D</b><p><strong>全部播放、全部暫停</strong>一次管所有格子。</p></li><li><b>E</b><p><strong>聲音</strong>數字是格子的位置，大畫面永遠是 1。按哪個，那一格就換到大畫面並出聲，再按一次換回。沒有大畫面的版型只換聲音。<span class="keys">滑鼠移上去，每格會顯示自己的號碼。按住 Shift 再按，只換聲音。</span><span class="fingers">只想換聲音，就在那部影片裡開聲音。點亮著的數字會靜音。</span></p></li><li><b>F</b><p><strong>回原位</strong>有對調時才會出現，按了就回到固定的順序。</p></li><li><b>G</b><p><strong>全螢幕</strong>畫面拼滿螢幕。<span class="keys">滑鼠推到最上緣或按 N，名字會再出現。</span><span class="fingers">點邊上的短橫條，名字會再出現。</span></p></li><li><b>H</b><p><strong>名字</strong><span class="keys">雙擊小畫面的名字，換到大畫面；拖到另一格放開，兩格對調。</span><span class="fingers">小畫面的名字點兩下，換到大畫面；長按再拖到另一格，兩格對調。</span>一次只換一組，換別的時前一組會先回去。</p></li><li><b>I</b><p><strong>影片</strong>點影片只會播放或暫停那一部。</p></li><li><b>J</b><p><strong>子母畫面</strong><span class="keys">按了就開一個浮在其他視窗上面的小視窗，播有聲音的那一格。左右箭頭換台，關掉就回到原來的格子。</span><span class="fingers">Android：按影片角落的全螢幕，再按手機的主畫面鍵，影片會縮成浮動小視窗。</span></p></li></ol>
   <h3>把 YouTube 上看到的加進清單</h3>
   <ol class="how"><li>打開「選台」的「我的清單」，照裡面的說明設定一次。</li><li><span class="keys">之後在 YouTube 的影片頁按書籤「加到監看牆」，或把影片縮圖拖到面板。</span><span class="fingers">之後在 YouTube 按「分享」，選「監看牆」（Android）。</span></li></ol>
   <h3>清單命名</h3>
   <ol class="how"><li>在「我的清單」按加號，新增一份有名字的清單。新加的影片都放進你最後選的那一份。</li><li>再按一次清單的名字，就能改名或刪除。</li><li>影片旁的三個點，可以取自己的名字、換到別份或拿掉。</li></ol>
+  <h3>工具列</h3>
+  <ol class="how"><li>工具列會一直留在上面，全螢幕也是。想讓畫面更大，在「設定」勾「自動隱藏工具列」。</li><li>勾了以後，<span class="keys">滑鼠推到最上緣，工具列就會出現。</span><span class="fingers">點最上面的短橫條，工具列就會出現（手機橫拿時在右邊）。</span></li></ol>
   <h3>第一次加頻道</h3>
   <ol class="how"><li>在空格貼上影片、直播、頻道或播放清單的連結，按「加入」。</li><li>連結裡有 @ 的頻道，會請你貼一次頻道 ID：打開頻道的簡介，拉到最下面，按「分享頻道」，再按「複製頻道 ID」。</li><li>貼上 UC 開頭的那串，按「加入」。之後它就在「選台」裡。</li></ol>
   <div class="keys"><h3>快速鍵</h3>
-  <dl><dt>1 到 9</dt><dd>聽那一格</dd><dt>0</dt><dd>靜音</dd><dt>空白鍵</dt><dd>全部播放或暫停</dd><dt>P</dt><dd>播放或暫停大畫面。按住 P 再按數字，就是那一格</dd><dt>Shift+數字</dt><dd>和大畫面對調</dd><dt>R</dt><dd>回原位</dd><dt>L</dt><dd>選台</dd><dt>F</dt><dd>全螢幕</dd><dt>N</dt><dd>全螢幕時叫出名字</dd><dt>I</dt><dd>子母畫面</dd><dt>Z</dt><dd>只看一格，再按一次回來</dd><dt>H</dt><dd>隱藏控制列</dd><dt>?</dt><dd>打開或關閉這份說明</dd></dl></div>
+  <dl><dt>1 到 9</dt><dd>那一格換到大畫面並出聲，再按一次換回。沒有大畫面的版型只換聲音</dd><dt>0</dt><dd>靜音</dd><dt>空白鍵</dt><dd>全部播放或暫停</dd><dt>P</dt><dd>播放或暫停大畫面。按住 P 再按數字，就是那一格</dd><dt>Shift+數字</dt><dd>只換聲音，畫面不動</dd><dt>R</dt><dd>回原位</dd><dt>L</dt><dd>選台</dd><dt>F</dt><dd>全螢幕</dd><dt>N</dt><dd>全螢幕時叫出名字</dd><dt>I</dt><dd>子母畫面</dd><dt>Z</dt><dd>只看一格，再按一次回來</dd><dt>H</dt><dd>打開或關掉自動隱藏工具列</dd><dt>?</dt><dd>打開或關閉這份說明</dd></dl></div>
 </aside>
 <aside id="panel" aria-label="選台" hidden>
   <div class="head"><div id="map" role="group" aria-label="要在哪一格播放"></div><h2 id="to" aria-live="polite"></h2><button id="pclose" title="收起（Esc）" aria-label="收起選台面板"><svg class="i"><use href="#i-x"/></svg></button><p id="toinfo"></p></div>
@@ -571,7 +575,7 @@ const FITS = ['contain', 'cover', 'stretch'], FIT_NAME = { contain: '完整畫�
 const KEY = 'monitor-wall.v1';
 
 /* ───────── 狀態 ───────── */
-const S = { layout: '2x2', gap: 2, fit: 'contain', at: null, now: null, hidden: false };
+const S = { layout: '2x2', gap: 2, fit: 'contain', at: null, now: null, faux: false };
 Object.defineProperty(S, 'audio', { get: () => S.at === null ? null : placed()[S.at] || null, set: c => { const i = c ? placed().indexOf(c) : -1; S.at = i < 0 ? null : i; } });
 /* 編號就是畫面上的位置，大格永遠是 1。cells 的順序是每個來源的「原位」。
    S.now＝目前暫時的擺法（依位置排的格子），最多只有一組對調，null 就是都在固定的位置。雙擊和拖曳只改 S.now，按「排版」才會改 cells 的順序。
@@ -581,7 +585,7 @@ const hasMain = () => S.layout.startsWith('1+'), lead = () => hasMain() ? placed
 const away = () => placed().some((c, i) => c !== cells[i]);
 let shared = false, zoom = null, lastCmd = 0, inFrame = null, seen = null;
 const wall = $('#wall');
-let nums = false, handles = false, numT = 0, numOver = false;       // nums：大號碼顯示中　handles：全螢幕叫出控制列時，一起露出名牌
+let nums = false, handles = false, numT = 0, numOver = false;       // nums：大號碼顯示中　handles：全螢幕叫出工具列時，一起露出名牌
 let drag = null, arr = null, swapped = 0;       // drag：正在拖的名牌　arr：排版中的順序草稿
 
 /* 拖曳。滑鼠按住就能拖，手指要先長按。指標由名牌抓住，用位置算出在哪一格，不在播放器上蓋任何東西 */
@@ -745,13 +749,16 @@ let cells = Array.from({ length: 9 }, () => new Cell());
 const visible = () => cells.slice(0, LAYOUTS[S.layout].a.length);
 
 /* ───────── 排版 ───────── */
-const isFull = () => document.fullscreenElement ? document.fullscreenElement === document.documentElement : matchMedia('(display-mode: fullscreen)').matches;
+/* 工具列預設一直留在上面，只有勾了「自動隱藏工具列」才會收起來 */
+const BARKEY = 'monitor-wall.bar.v1';
+let autoHide = false; try { autoHide = localStorage.getItem(BARKEY) === 'hide'; } catch { }
+const isFull = () => S.faux || document.fullscreenElement ? document.fullscreenElement === document.documentElement : matchMedia('(display-mode: fullscreen)').matches;
 let topMargin = 0;
 function layout() {
   document.body.classList.toggle('blank', PHONE && panel.open && !panel.target?.src);
-  const seamless = S.hidden || isFull(); document.body.classList.toggle('seamless', seamless);
+  const tuck = autoHide, seamless = tuck || isFull(); document.body.classList.toggle('seamless', seamless); document.body.classList.toggle('tuck', tuck);
   if (!seamless) { document.body.classList.remove('peek', 'handles'); handles = false; }
-  document.documentElement.style.setProperty('--bh', (seamless ? 0 : $('#bar').offsetHeight) + 'px');
+  document.documentElement.style.setProperty('--bh', (tuck ? 0 : $('#bar').offsetHeight) + 'px');
   const stage = $('#stage'), solo = soloCell(), g = solo ? 0 : S.gap, d = devicePixelRatio || 1, snap = x => Math.round(x * d) / d, down = x => Math.floor(x * d + 1e-6) / d;
   let s = 0, W = stage.clientWidth, H = stage.clientHeight, L, uw, uh, ox, oy, top0 = 0;
   const upright = H > W, packed = S.fit === 'contain' && !document.body.classList.contains('blank') && visible().some(c => c.src ? prov(c.src).ratio : true);
@@ -771,8 +778,9 @@ function layout() {
   };
   place();
   // 觸控沒有滑鼠可以推到邊緣，全螢幕時要留一條點得到的地方。外圍黑邊夠寬就用黑邊，不夠才讓牆縮一點
-  const out = seamless && (nums || handles) && document.body.classList.contains('peek') ? $('#bar').offsetHeight : 0;
-  if (out) { H -= out; place(); oy += out; }      // 要看得到最下面那排的名牌，控制列就佔位，不把牆往下推
+  const out = tuck && (nums || handles) && document.body.classList.contains('peek') ? $('#bar').offsetHeight : 0;
+  if (out) { H -= out; place(); oy += out; }      // 要看得到最下面那排的名牌，工具列就佔位，不把牆往下推
+  if (!out && tuck && oy < EDGE()) { H -= EDGE(); place(); oy += EDGE(); }
   const GRIP = 32;
   if (!out && TOUCH && seamless && !(PHONE && (panel.open || arr))) {
     if (upright ? oy < GRIP : ox < GRIP) { if (upright) { H -= GRIP; top0 = GRIP; } else W -= GRIP; place(); oy += top0; }
@@ -790,29 +798,31 @@ function layout() {
     c.root.style.setProperty('--strip-h', b + 'px'); c.w = cw; c.h = ch - b; c.fit(); if (c.src?.p === 'yt' && (c.w < 200 || c.h < 200)) tiny = true;
   });
   shiftWall();
-  if (tiny && (panel.open || arr || guide && !PHONE)) say(''); else if (tiny) say(PHONE ? (seamless ? '每格小於 YouTube 規定的 200px，轉個方向或減少格數' : '每格小於 YouTube 規定的 200px，試試全螢幕、轉個方向或減少格數') : seamless ? '格子小於 YouTube 規定的 200px，換少一點格數' : '格子小於 YouTube 規定的 200px，試試全螢幕或隱藏控制列', 'bad');
+  if (tiny && (panel.open || arr || guide && !PHONE)) say(''); else if (tiny) say(PHONE ? (tuck ? '每格小於 YouTube 規定的 200px，轉個方向或減少格數' : '每格小於 YouTube 規定的 200px，轉個方向或減少格數') : tuck ? '格子小於 YouTube 規定的 200px，換少一點格數' : '格子小於 YouTube 規定的 200px，換少一點格數，或在設定勾「自動隱藏工具列」', 'bad');
   else if ($('#msg').dataset.tiny) say('');
   $('#msg').dataset.tiny = tiny ? 1 : '';
 }
-/* 叫出控制列時把整面牆往下推，不蓋住播放器。平常留最上緣 2px 感應滑鼠 */
+/* 叫出工具列時把整面牆往下推，不蓋住播放器。平常留最上緣 2px 感應滑鼠；在視窗裡滑鼠容易一下就衝出去，留 6px */
+const EDGE = () => TOUCH ? 0 : isFull() ? 2 : 6;
 function shiftWall() {
-  const b = document.body.classList, need = !b.contains('seamless') ? 0 : b.contains('peek') ? $('#bar').offsetHeight : TOUCH ? 0 : 2;
+  const b = document.body.classList, need = !b.contains('tuck') ? 0 : b.contains('peek') ? $('#bar').offsetHeight : EDGE();
   wall.style.transform = need > topMargin ? `translateY(${need - topMargin}px)` : '';
 }
 function setNums(v) { if (nums === v) return; nums = v; document.body.classList.toggle('nums', v); layout(); }
 function showNums(ms) { setNums(true); clearTimeout(numT); numT = setTimeout(() => { if (!numOver) setNums(false); }, ms); }
 const setHandles = v => { v = v && !zoom && document.body.classList.contains('seamless'); if (handles === v) return; handles = v; document.body.classList.toggle('handles', v); layout(); };
 const hot = n => { const c = n ? placed()[[...$('#audios').children].indexOf(n)] : null; cells.forEach(x => x.root.classList.toggle('hot', x === c)); };
-let peekT, barMoved = 0;     // 滑鼠跳進 iframe 時 Chrome 不一定更新 :hover，所以自己記最後一次在控制列上移動的時間
+let peekT, barMoved = 0;     // 滑鼠跳進 iframe 時 Chrome 不一定更新 :hover，所以自己記最後一次在工具列上移動的時間
 function peek(ms = 1800, strips) {
   if (TOUCH) ms = Math.max(ms, 3500);
   if (!document.body.classList.contains('seamless')) return;
   document.body.classList.add('peek'); if (strips) setHandles(true); shiftWall(); if (nums) layout(); clearTimeout(peekT);
-  peekT = setTimeout(() => { const bar = $('#bar'); if (drag || arr || guide || Date.now() - barMoved < 2500 || bar.querySelector(':focus-visible') || $('dialog[open]')) return peek(800); document.body.classList.remove('peek'); setMore(null); setHandles(false); layout(); }, ms);
+  peekT = setTimeout(() => { const bar = $('#bar'); if (autoHide && panel.open && !PHONE) return peek(800, true); if (moreOpen() && Date.now() - barMoved < stay || drag || arr || guide || Date.now() - barMoved < 2500 || bar.querySelector(':focus-visible') || $('dialog[open]')) return peek(800); document.body.classList.remove('peek'); setMore(null); setHandles(false); layout(); }, ms);
 }
 
-/* 控制列的第二排：'lay' 版型、'set' 設定，或 null 收起 */
+/* 工具列的第二排：'lay' 版型、'set' 設定，或 null 收起 */
 function setMore(v) { for (const k of ['lay', 'set']) { document.body.classList.toggle(k, v === k); $('#' + k).setAttribute('aria-expanded', v === k); } }
+const moreOpen = () => ['lay', 'set'].some(k => document.body.classList.contains(k));
 const flipMore = k => { setMore(document.body.classList.contains(k) ? null : k); if (document.body.classList.contains('seamless')) peek(4000); layout(); };
 
 /* ───────── 動作 ───────── */
@@ -839,6 +849,14 @@ function toMain(c) {
   if (Date.now() - swapped < 350 || soloCell() || arr || !hasMain()) return;
   if (c === lead() || c === cells[0]) { if (away()) { swapped = Date.now(); goHome(); } return; }
   if (c.src) { swapped = Date.now(); exchange(c, 0); }
+}
+// 按數字（i 是畫面位置，0 起算）：有大畫面時把那一格換上去並給它聲音，再按一次同一個就換回來。沒有大畫面、或 only 時只換聲音
+function pickSpot(i, only) {
+  const c = placed()[i]; if (!c) return;
+  if (only || !i || !hasMain() || soloCell() || arr) return c.canSound ? setAudio(c) : say(`第 ${i + 1} 格沒有可以切換的聲音`);
+  const back = c === cells[0]; if (!back && !c.src) return say(`第 ${i + 1} 格是空的`);
+  S.at = 0; if (back) goHome(); else exchange(c, 0);
+  const n = lead(); say(back ? `回到原本的大畫面：${nick(n)}` : `第 ${i + 1} 格換到大畫面：${nick(n)}`, 'sound');
 }
 function goHome() { if (!away()) return say('每一格都在排好的位置'); S.now = null; layout(); syncSound(); drawAll(); save(); say('都回到排好的位置'); }
 function setLayout(k) {
@@ -984,8 +1002,14 @@ function all(m) {
   list.forEach(c => { if (!c.ctl?.play) return; c.userStop = m !== 'play'; if (m === 'play') { if (c.ready) { c.applySound(); c.ctl.play(); } else c.want = true; } else { c.want = false; c.ctl.pause(); } });
 }
 const anyPlaying = () => (soloCell() ? [soloCell()] : visible()).some(c => c.playing);
-function toggleFull() { if (!document.documentElement.requestFullscreen) return setHidden(!S.hidden); document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => say(PHONE ? '瀏覽器不允許全螢幕' : '瀏覽器不允許全螢幕，請按 F11', 'bad')); }
-function setHidden(v) { S.hidden = v; document.activeElement?.blur(); layout(); if (v && !isFull()) peek(1200); }
+function toggleFull() { if (!document.documentElement.requestFullscreen) { S.faux = !S.faux; return onFull(); } document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => say(PHONE ? '瀏覽器不允許全螢幕' : '瀏覽器不允許全螢幕，請按 F11', 'bad')); }
+let boxKey = 0, stay = 20000;      // boxKey：用鍵盤勾的話焦點留在原地　stay：開著「版型」或「設定」時，沒動作多久才收
+function setBar(v) {
+  autoHide = v; $('#hide').checked = v; try { v ? localStorage.setItem(BARKEY, 'hide') : localStorage.removeItem(BARKEY); } catch { }
+  document.activeElement?.blur(); layout(); if (TOUCH) barMoved = 0;
+  stay = 0; if (v) { peek(1200, true); say(TOUCH ? '工具列會收起來，點邊上的短橫條就出現' : '工具列會收起來，滑鼠推到最上緣就出現'); }
+  else { if (handles) peek(1200); say('工具列會一直留在上面'); }
+}
 
 /* ───────── 選台面板 ─────────
    清單只用官方播放器和 oEmbed 取得，不需要金鑰：
@@ -1381,7 +1405,7 @@ $('#pclose').onclick = closePanel;
 $('#tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (!b) return; panel.tab = b.dataset.tab; panel.view = panel.note = panel.edit = null; if (panel.tab !== 'cell' && mine.tab !== panel.tab) { mine = readMine(); mine.tab = panel.tab; writeMine(); } drawPanel(); drawList(); $('#plist').scrollTop = 0; refresh(panel.tab === 'cell' ? remember(panel.target.src) : null); };
 $('#addch').onsubmit = e => { e.preventDefault(); addChannel($('#addch input').value); };
 
-$('#intro').textContent = PHONE ? '名字點兩下換到大畫面，長按再拖就和那一格對調。點數字，聽那一格。按「選台」，換影片。' : '雙擊名字換到大畫面，拖名字就和那一格對調。按數字，聽那一格的聲音。按「選台」，換影片。';
+$('#intro').textContent = PHONE ? '名字點兩下換到大畫面，長按再拖就和那一格對調。點數字，那一格換到大畫面並出聲。按「選台」，換影片。' : '雙擊名字換到大畫面，拖名字就和那一格對調。按數字，那一格換到大畫面並出聲。按「選台」，換影片。';
 let sayT;
 function say(t, cls = '') { const m = $('#msg'); m.textContent = m.title = t; m.className = cls; clearTimeout(sayT); if (t && cls !== 'bad' && cls !== 'sound') sayT = setTimeout(() => { if (m.textContent === t) say(''); }, 5000); }
 
@@ -1429,7 +1453,7 @@ async function share() {
   catch { $('#shareIn').value = u; $('#shareDlg').showModal(); $('#shareIn').select(); }
 }
 
-/* ───────── 畫控制列 ───────── */
+/* ───────── 畫工具列 ───────── */
 for (const [k, L] of Object.entries(LAYOUTS)) {
   const b = el('button', { title: L.n, onclick: () => setLayout(k) }); b.dataset.l = k; b.setAttribute('aria-label', PHONE && k !== '1+2' ? `${L.a.length} 格` : '版型 ' + L.n);
   if (PHONE_KEYS.includes(k)) b.dataset.ph = 1; if (PHONE) b.style.order = L.a.length; if (['1x3', '1+2'].includes(k) && !PHONE) continue;
@@ -1444,9 +1468,9 @@ function drawBar() {
 
   $('#gap').value = S.gap; $('#gapv').textContent = S.gap + 'px';
   const box = $('#audios'), had = box.contains(document.activeElement) ? [...box.children].indexOf(document.activeElement) : -1;
-  box.replaceChildren(...placed().map(c => {
-    const on = S.audio === c && !!c.src, b = el('button', { textContent: c.slot, className: c.src ? 'has' : '', disabled: !c.canSound, onclick: () => setAudio(TOUCH && S.audio === c ? null : c) });
-    b.title = !c.src ? `第 ${c.slot} 格是空的` : c.src.p === 'web' ? '一般網頁的聲音要在那個網頁裡調' : `聽 ${c.slot}：${prov(c.src).label(c.src)}`;
+  box.replaceChildren(...placed().map((c, i) => {
+    const up = i > 0 && hasMain() && !soloCell() && !arr, back = up && c === cells[0]; const on = S.audio === c && !!c.src, b = el('button', { textContent: c.slot, className: (c.src ? 'has' : '') + (back ? ' swap' : ''), disabled: !(c.canSound || up && (c.src || back)), onclick: e => { TOUCH && S.audio === c ? setAudio(null) : pickSpot(i, e.shiftKey); if (numOver) hot($('#audios').children[i]); } });
+    b.title = back ? `再按一次，回到原本的大畫面：${nick(c)}` : up && c.src ? `把 ${c.slot} 換到大畫面並出聲：${prov(c.src).label(c.src)}${TOUCH ? '' : '（按住 Shift 只換聲音）'}` : !c.src ? `第 ${c.slot} 格是空的` : c.src.p === 'web' ? '一般網頁的聲音要在那個網頁裡調' : `聽 ${c.slot}：${prov(c.src).label(c.src)}`;
     b.setAttribute('aria-label', b.title); b.setAttribute('aria-pressed', on); return b;
   }), (() => { const b = el('button', { textContent: '靜音', className: 'mute', title: '全部靜音（0）', onclick: () => setAudio(null) }); b.setAttribute('aria-pressed', !S.audio); return b; })());
   if (had >= 0) box.children[had]?.focus();
@@ -1469,15 +1493,16 @@ $('#pipg').hidden = !CANFLOAT; $('#pip').onclick = openFloat;
 $('#pick').onclick = () => panel.open ? closePanel() : openPanel();
 $('#fits').onclick = e => { const b = e.target.closest('[data-fit]'); if (b) setFit(b.dataset.fit); };
 $('#gap').oninput = e => setGap(+e.target.value);
-$('#share').onclick = share; $('#ask').onclick = () => guide ? closeGuide() : openGuide(); $('#gclose').onclick = closeGuide; $('#full').onclick = toggleFull; $('#hide').onclick = () => setHidden(!S.hidden);
+$('#share').onclick = share; $('#ask').onclick = () => guide ? closeGuide() : openGuide(); $('#gclose').onclick = closeGuide; $('#full').onclick = toggleFull; $('#hide').checked = autoHide; $('#hide').onchange = e => { const key = Date.now() - boxKey < 500; setBar(e.target.checked); key ? $('#hide').focus() : setTimeout(() => $('#hide').blur()); }; $('#hide').onkeydown = () => { boxKey = Date.now(); };
 $('#mine').onclick = () => { shared = false; save(); keepLists(); history.replaceState(null, '', location.pathname + location.search); $('#mine').hidden = $('#back').hidden = true; say('已存成你的組合'); };
 $('#back').onclick = () => { history.replaceState(null, '', location.pathname + location.search); boot(); };
 document.querySelectorAll('dialog').forEach(d => { d.querySelector('.close').onclick = () => d.close(); });
 addEventListener('hashchange', () => { if (readHash()) boot(); });
 addEventListener('resize', () => { layout(); drawArr(); });
-document.addEventListener('fullscreenchange', () => {
-  const f = isFull(); $('#full span').textContent = f ? '離開' : '全螢幕'; if (!f) S.hidden = false; layout(); if (f) { document.activeElement?.blur(); say(TOUCH ? '要換位置時，點邊上的短橫條叫出名字' : '要換位置時，滑鼠推到最上緣或按 N 叫出名字'); peek(2600); }
-});
+function onFull() {
+  const f = isFull(); $('#full span').textContent = f ? '離開' : '全螢幕'; layout(); if (f) { document.activeElement?.blur(); say(TOUCH ? '要換位置時，點邊上的短橫條叫出名字' : '要換位置時，滑鼠推到最上緣或按 N 叫出名字'); peek(2600); }
+}
+document.addEventListener('fullscreenchange', onFull);
 const sized = new ResizeObserver(() => { layout(); }); sized.observe($('#bar')); sized.observe($('#intro'));      // 開場提示收起來，牆也要跟著重算
 
 // 點說明外面就關掉。格子裡照樣能操作，可以邊看說明邊試
@@ -1500,13 +1525,12 @@ document.addEventListener('keydown', e => {
   if (k === 'p') { if (!e.repeat) pKey = 1; return; }
   if (dg && dg > visible().length) return;
   if (dg && pKey) { pKey = 2; const c = placed()[dg - 1]; showNums(1800); c.ctl?.play ? toggleCell(c) : say(`第 ${dg} 格沒有可以播放的影片`); return; }
-  if (dg && e.shiftKey) { const c = placed()[dg - 1]; toMain(c); return; }
-  if (dg) { const c = placed()[dg - 1]; c.canSound ? setAudio(c) : say(`第 ${dg} 格沒有可以切換的聲音`); showNums(1800); return; }
+  if (dg) { pickSpot(dg - 1, e.shiftKey); showNums(1800); return; }
   if (k === 'n') { if (!document.body.classList.contains('seamless')) return; if (handles) { clearTimeout(peekT); document.body.classList.remove('peek'); setMore(null); setHandles(false); layout(); } else peek(6000, true); return; }
   if (k === 'r') goHome();
   else if (k === '0' || k === 'm') setAudio(null);
   else if (k === ' ' && !onCtl) all(anyPlaying() ? 'pause' : 'play');
-  else if (k === 'f') toggleFull(); else if (k === 'h') { setHidden(!S.hidden); return; }
+  else if (k === 'f') toggleFull(); else if (k === 'h') { setBar(!autoHide); return; }
   else if (k === 'c') setFit(FITS[(FITS.indexOf(S.fit) + 1) % 3]);
   else if (k === '[' || k === ']') { setGap(S.gap + (k === ']' ? 1 : -1)); say(`線寬 ${S.gap}px`); }
   else if (k === 'l') { panel.open ? closePanel() : openPanel(); return; }
@@ -1518,12 +1542,15 @@ document.addEventListener('keydown', e => {
   else return peek();
   if (k === ' ') e.preventDefault(); peek();
 });
-document.addEventListener('mousemove', e => { if (!TOUCH && document.body.classList.contains('seamless') && e.clientY <= Math.max(2, handles || nums ? 2 : topMargin)) peek(4500, true); else if (handles && e.target.closest?.('.strip')) peek(3500, true); });
+document.addEventListener('mousemove', e => { if (!TOUCH && document.body.classList.contains('seamless') && e.clientY <= (document.body.classList.contains('tuck') ? Math.max(EDGE(), handles || nums ? 2 : topMargin) : 2)) peek(4500, true); else if (handles && e.target.closest?.('.strip')) peek(3500, true); });
 $('#bar').addEventListener('mousemove', () => { barMoved = Date.now(); });
 $('#bar').addEventListener('mouseleave', () => { barMoved = 0; });
-$('#bar').addEventListener('pointerdown', () => { barMoved = Date.now(); });
+for (const k of ['pointerdown', 'input']) $('#bar').addEventListener(k, () => { barMoved = Date.now(); stay = 20000; });
+document.documentElement.addEventListener('mouseleave', e => { if (!TOUCH && !isFull() && e.clientY <= 0 && document.body.classList.contains('tuck')) peek(2500, true); });
+// 收起模式開著「版型」或「設定」時，點別的地方就關掉那一排，工具列才會收回去
+document.addEventListener('click', e => { if (document.body.classList.contains('tuck') && moreOpen() && e.target.isConnected && !e.target.closest('#bar')) { setMore(null); layout(); } });
 $('#lay').onclick = () => flipMore('lay'); $('#set').onclick = () => flipMore('set');
-// 觸控全螢幕：點邊條或影片以外的黑色部分，叫出或收起控制列
+// 觸控全螢幕：點邊條或影片以外的黑色部分，叫出或收起工具列
 $('#stage').addEventListener('click', e => {
   if (!TOUCH || !document.body.classList.contains('seamless') || !['grip', 'wall', 'stage'].includes(e.target.id)) return;
   if (document.body.classList.contains('peek')) { clearTimeout(peekT); document.body.classList.remove('peek'); setMore(null); setHandles(false); layout(); } else peek(4000, true);
