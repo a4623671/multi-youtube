@@ -82,6 +82,7 @@ body{display:flex;flex-direction:column}
 .name{flex:1;min-width:0;padding:0 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .name .bad{color:var(--bad)}
 .live{flex:none;font-size:11px;padding:0 4px;margin-left:6px;border:1px solid currentColor;border-radius:2px;line-height:15px}
+.gone{border-color:transparent;background:#8884}
 .strip button{flex:none;width:28px;height:100%;display:grid;place-items:center;color:var(--dim)}
 .strip button:hover{color:var(--text);background:var(--raise)}
 .cell.on .strip{background:var(--on);color:var(--on-text)}
@@ -292,9 +293,9 @@ body.phone.panel{--pw:0px}
 
 <dialog id="helpDlg" aria-labelledby="ht"><h2 id="ht">怎麼用</h2>
   <h3>換位置</h3>
-  <p><span class="keys">雙擊小畫面下面的名字，它就和大畫面對調。拖名字到任何一格放開，兩格就對調。</span><span class="fingers">小畫面下面的名字點兩下，它就和大畫面對調。長按名字再拖到任何一格，兩格就對調。</span>影片照樣播，按「回原位」就全部回去。點影片本身，只會播放或暫停那一部。</p>
+  <p><span class="keys">雙擊小畫面下面的名字，它就和大畫面對調。拖名字到任何一格放開，兩格就對調。</span><span class="fingers">小畫面下面的名字點兩下，它就和大畫面對調。長按名字再拖到任何一格，兩格就對調。</span>影片照樣播。一次只換一組，再換別的，前一組會先回到原位，所以順序不會亂。正在對調的兩格會標「暫換」。雙擊大畫面的名字，或按「回原位」，就全部回去。點影片本身，只會播放或暫停那一部。</p>
   <h3>固定順序</h3>
-  <p>按「排版」，拖卡片排好，再按「完成」。之後都照這個順序。</p>
+  <p>按「排版」，拖卡片排好，再按「完成」。之後都照這個順序，一次要換好幾格也在這裡排。</p>
   <h3>聽哪一格</h3>
   <p>數字是畫面上的位置，大畫面永遠是 1。<span class="keys">滑鼠移到那排數字，每格會顯示自己的號碼。</span><span class="fingers">碰一下那排數字，每格會顯示自己的號碼。</span></p>
   <h3>換影片</h3>
@@ -506,7 +507,7 @@ const KEY = 'monitor-wall.v1';
 const S = { layout: '2x2', gap: 2, fit: 'contain', at: null, now: null, hidden: false };
 Object.defineProperty(S, 'audio', { get: () => S.at === null ? null : placed()[S.at] || null, set: c => { const i = c ? placed().indexOf(c) : -1; S.at = i < 0 ? null : i; } });
 /* 編號就是畫面上的位置，大格永遠是 1。cells 的順序是每個來源的「原位」。
-   S.now＝目前暫時的擺法（依位置排的格子），null 就是都在固定的位置。雙擊和拖曳只改 S.now，按「排版」才會改 cells 的順序。
+   S.now＝目前暫時的擺法（依位置排的格子），最多只有一組對調，null 就是都在固定的位置。雙擊和拖曳只改 S.now，按「排版」才會改 cells 的順序。
    聲音記的是位置（S.at，從 0 算），換了來源還是聽同一個位置；S.audio 是現在那個位置上的格子 */
 const placed = () => { const v = visible(); return S.now?.length === v.length && S.now.every(c => v.includes(c)) ? [...S.now] : [...v]; };      // 依畫面位置排的格子
 const hasMain = () => S.layout.startsWith('1+'), lead = () => hasMain() ? placed()[0] : null;
@@ -542,7 +543,7 @@ class Cell {
     grabber(this.strip, { can: e => !e.target.closest('button') && this.src && !soloCell() && !arr && visible().length > 1, tap: () => toMain(this),
       start: () => { drag = this; this.root.classList.add('held'); say('拖到要對調的那一格放開'); },
       over: (x, y) => { const c = cellAt(x, y); cells.forEach(o => o.root.classList.toggle('drop', o === c && c !== this)); },
-      end: (x, y) => { drag = null; cells.forEach(o => o.root.classList.remove('drop', 'held')); say(''); const c = x === undefined ? null : cellAt(x, y); if (c) exchange(this, c); if (handles) peek(2500, true); } });
+      end: (x, y) => { drag = null; cells.forEach(o => o.root.classList.remove('drop', 'held')); say(''); const c = x === undefined ? null : cellAt(x, y); if (c) exchange(this, placed().indexOf(c)); if (handles) peek(2500, true); } });
     this.root.addEventListener('dragover', e => { e.preventDefault(); this.root.classList.add('link'); });      // 從別的地方拖連結進來
     this.root.addEventListener('dragleave', e => { if (!this.root.contains(e.relatedTarget)) this.root.classList.remove('link'); });
     this.root.addEventListener('drop', e => {
@@ -639,8 +640,9 @@ class Cell {
     else {
       const label = prov(s).label(s), name = el('span', { className: 'name', title: this.err ? `${this.err}｜${label}` : label });
       name.append(this.err ? el('span', { className: this.soft ? '' : 'bad', textContent: this.err }) : label);
-      if (!zoom && visible().length > 1) name.title = `${small ? '雙擊換到大畫面，' : ''}拖到另一格就對調\n${name.title}`;
+      if (!zoom && visible().length > 1) name.title = `${small ? this === cells[0] ? '雙擊就全部回原位，' : '雙擊換到大畫面，' : hasMain() && away() ? '雙擊就全部回原位，' : ''}拖到另一格就對調\n${name.title}`;
       if (this.isLive && !this.err) out.push(el('span', { className: 'live', textContent: '直播中' }));
+      const h = visible().indexOf(this); if (h >= 0 && placed()[h] !== this) out.push(el('span', { className: 'live gone', textContent: '暫換', title: `按「回原位」會回到位置 ${h + 1}` }));
       out.push(name);
       if (s.p === 'yt') out.push(b('list', 'list', '影片清單', () => panel.open && panel.target === this && panel.tab === 'cell' ? closePanel() : openPanel(this, 'cell')));
       if (this.err && !this.soft && this.ctl?.next) out.push(b('next', 'next', '下一部', () => { this.err = null; this.ctl.next(); this.drawStrip(); }));
@@ -743,14 +745,21 @@ function setAudio(c) {
   S.audio = c; syncSound(); cells.forEach(x => x.drawStrip()); drawBar(); save();
   say(c ? `聲音：${c.slot} ${c.src ? prov(c.src).label(c.src) : ''}` : '全部靜音', c ? 'sound' : '');
 }
-/* 暫時對調兩個位置。固定的順序不變，按「回原位」就全部回去。聲音留在原本的位置，播放器不重載 */
+/* 暫時對調，一次只有一組：先把上一組放回固定的位置，再換這一組，所以怎麼換都不會打亂排好的順序。
+   拖到哪個位置就到哪個位置，和「原本固定在那裡的格子」對調。聲音留在原本的位置，播放器不重載 */
 const nick = x => x.src ? (roster.find(e => e.list === listOf(x.src))?.name || prov(x.src).label(x.src).split('：')[0]).slice(0, 24) : '空格';
-function exchange(a, b) {
-  if (soloCell() || arr || !a || !b || a === b) return; const n = placed(), i = n.indexOf(a), j = n.indexOf(b); if (i < 0 || j < 0) return;
-  [n[i], n[j]] = [b, a]; S.now = n; if (!away()) S.now = null;
-  layout(); syncSound(); drawAll(); save(); say(`${j + 1} 和 ${i + 1} 對調：${nick(a)}、${nick(b)}`);
+function exchange(a, i) {
+  const v = visible(), b = v[i], h = v.indexOf(a); if (soloCell() || arr || h < 0 || !b || placed()[i] === a) return;
+  if (a === b) return goHome();                 // 拖回自己固定的位置
+  const n = [...v]; [n[h], n[i]] = [b, a]; S.now = n;
+  layout(); syncSound(); drawAll(); save(); say(`${i + 1} 和 ${h + 1} 對調：${nick(a)}、${nick(b)}`);
 }
-function toMain(c) { if (Date.now() - swapped < 350 || !c.src || !hasMain() || c === lead()) return; swapped = Date.now(); exchange(c, lead()); }
+// 換到大畫面。已經在大畫面、或是被換下來的那一格，就是全部回原位
+function toMain(c) {
+  if (Date.now() - swapped < 350 || soloCell() || arr || !hasMain()) return;
+  if (c === lead() || c === cells[0]) { if (away()) { swapped = Date.now(); goHome(); } return; }
+  if (c.src) { swapped = Date.now(); exchange(c, 0); }
+}
 function goHome() { if (!away()) return say('每一格都在排好的位置'); S.now = null; layout(); syncSound(); drawAll(); save(); say('都回到排好的位置'); }
 function setLayout(k) {
   if (zoom) toggleZoom(zoom); setMore(null);
@@ -1022,9 +1031,9 @@ function apply(d) {
   const big = PHONE && LAYOUTS[S.layout].a.length > 6; if (PHONE && !PHONE_KEYS.includes(S.layout)) S.layout = PHONE_KEYS.find(k => LAYOUTS[k].a.length >= Math.min(6, LAYOUTS[S.layout].a.length)); S.fit = FITS.includes(d?.fit) ? d.fit : 'contain';
   S.gap = Number.isFinite(d?.gap) ? Math.max(0, Math.min(24, Math.round(d.gap))) : 2;
   cells.forEach((c, i) => { c.src = clean(d?.cells?.[i]); });
-  const n = visible().length, o = Array.isArray(d?.now) && d.now.length === n && new Set(d.now).size === n && d.now.every(i => Number.isInteger(i) && i >= 0 && i < n) ? d.now : null;
+  const n = visible().length, o = Array.isArray(d?.now) && d.now.length === n && new Set(d.now).size === n && d.now.every(i => Number.isInteger(i) && i >= 0 && i < n) && d.now.filter((x, i) => x !== i).length === 2 ? d.now : null;      // 舊版可能存了好幾組對調，就用固定的順序
   S.now = o ? o.map(i => cells[i]) : null;
-  if (!o && hasMain() && d?.big > 0 && visible()[d.big]?.src) { const v = [...visible()]; [v[0], v[d.big]] = [v[d.big], v[0]]; S.now = v; }      // 舊版存的主畫面
+  if (!o && !d?.now && hasMain() && d?.big > 0 && visible()[d.big]?.src) { const v = [...visible()]; [v[0], v[d.big]] = [v[d.big], v[0]]; S.now = v; }      // 舊版存的主畫面
   S.at = Number.isInteger(d?.audio) && placed()[d.audio]?.src?.p === 'yt' ? d.audio : null;
 
   cells.forEach(c => c.src && remember(c.src));
@@ -1111,7 +1120,7 @@ document.addEventListener('keydown', e => {
   if (k === 'p') { if (!e.repeat) pKey = 1; return; }
   if (dg && dg > visible().length) return;
   if (dg && pKey) { pKey = 2; const c = placed()[dg - 1]; showNums(1800); c.ctl?.play ? toggleCell(c) : say(`第 ${dg} 格沒有可以播放的影片`); return; }
-  if (dg && e.shiftKey) { const c = placed()[dg - 1]; if (c.src) toMain(c); return; }
+  if (dg && e.shiftKey) { const c = placed()[dg - 1]; toMain(c); return; }
   if (dg) { const c = placed()[dg - 1]; c.canSound ? setAudio(c) : say(`第 ${dg} 格沒有可以切換的聲音`); showNums(1800); return; }
   if (k === 'n') { if (!document.body.classList.contains('seamless')) return; if (handles) { clearTimeout(peekT); document.body.classList.remove('peek'); setMore(null); setHandles(false); layout(); } else peek(6000, true); return; }
   if (k === 'r') goHome();
