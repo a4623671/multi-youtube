@@ -80,7 +80,9 @@ body{display:flex;flex-direction:column}
 .main .cell:not(.lead) .name.go{cursor:pointer}
 .main .cell:not(.lead) .name.go:hover{text-decoration:underline;text-underline-offset:3px}
 .cell.src-swap .strip{box-shadow:inset 0 0 0 2px var(--text)}
-@container (max-width:330px){.cell .strip .opt{display:none}}
+@container (max-width:400px){.cell .strip .opt{display:none}}
+.main .cell:not(.lead) .txt.opt{display:none}
+@container (max-width:330px){.cell .strip .live~:is([data-k=zoom],[data-k=snd],[data-k=pp]){display:none}}
 .main .strip [data-k=sw]{display:none}
 
 /* 空格 */
@@ -385,7 +387,8 @@ const youtube = {
     if (m = /^h:(!?)((?:@|c\/|user\/)[^\s\/?#]{1,100})$/.exec(t)) return { p: 'yt', k: 'handle', h: m[2], live: !!m[1] };
     return null;
   },
-  label: s => s.title || (s.k === 'video' ? '影片 ' + s.v : s.k === 'list' ? '播放清單' : s.k === 'channel' ? '頻道 ' + s.c.slice(0, 8) + '…' : s.h),
+  // 還沒播放時播放器只給片名，頻道名從選台的資料補上
+  label: s => (s.title && (n => n && !s.title.startsWith(n) ? n + '：' + s.title : s.title)(s.list || s.k === 'channel' ? roster.find(e => e.list === listOf(s))?.name : '')) || (s.k === 'video' ? '影片 ' + s.v : s.k === 'list' ? '播放清單' : s.k === 'channel' ? '頻道 ' + s.c.slice(0, 8) + '…' : s.h),
   url: s => 'https://www.youtube.com/' + (s.k === 'video' ? 'watch?v=' + s.v + (s.list ? '&list=' + s.list : '')
     : s.k === 'list' ? 'playlist?list=' + s.list : (s.k === 'channel' ? 'channel/' + s.c : encodeURI(s.h)) + (s.live ? '/live' : '')),
   mount(box, src, on) {
@@ -559,7 +562,11 @@ class Cell {
     const mine = this.src, guard = fn => (...a) => { if (this.src === mine && this.ctl) fn(...a); };
     this.pic.replaceChildren(); this.err = null;
     this.ctl = prov(this.src).mount(this.pic, this.src, {
-      ready: guard(() => { this.ready = true; harvest(this); this.applySound(); if (this.want) this.ctl.play(); this.want = false; }),
+      ready: guard(() => {
+        this.ready = true;
+        // 影片不在清單的前 200 支裡時，播放器會改播清單第一支，所以拿掉清單只播這一支
+        if (this.src.k === 'video' && this.src.list) { const ids = this.ctl.list?.(); if (ids?.length && !ids.includes(this.src.v)) { const { list, ...one } = this.src; return void this.set(one, this.want); } }
+        harvest(this); this.applySound(); if (this.want) this.ctl.play(); this.want = false; }),
       state: guard((s, really) => {
         const was = this.playing; this.playing = s === 'play'; if (really) this.err = null;
         if (was && !this.playing && Date.now() < this.keep) { this.keep = 0; this.ctl.play(); }      // 點小畫面會順便按到暫停，換成主畫面後接著播
@@ -723,7 +730,7 @@ function pickSound(c) {
 function promote(c) {
   if (!hasMain() || zoom || !(c?.src || c === cells[0])) return; const was = lead();
   if (c === was && was === cells[0]) return !c.canSound ? say(c.src ? `第 ${c.slot} 格沒有可以切換的聲音` : `第 ${c.slot} 格是空的`) : S.lock ? setLock(false) : setAudio(c);
-  S.big = c === was || c === cells[0] ? null : c; const m = lead(), nm = x => `${x.slot} ${x.src ? prov(x.src).label(x.src).split('：')[0].slice(0, 24) : '空格'}`;
+  S.big = c === was || c === cells[0] ? null : c; const m = lead(), nm = x => `${x.slot} ${x.src ? (roster.find(e => e.list === listOf(x.src))?.name || prov(x.src).label(x.src).split('：')[0]).slice(0, 24) : '空格'}`;
   layout(); if (!S.lock && S.audio && m.canSound) setAudio(m); else { drawAll(); save(); }
   say(S.big ? `主畫面：${nm(m)}　｜　${nm(cells[0])} 暫放在 ${m.slot} 的位置` : `主畫面：${nm(m)}，都回到原位`, S.audio === m ? 'sound' : ''); peek(2600);
 }
@@ -802,7 +809,7 @@ function harvest(c) { const e = c.src && !c.src.live && remember(c.src), ids = e
 async function oembed(url) { const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent(url)); return r.ok ? r.json() : { status: r.status }; }
 async function nameOf(e) {
   try { const d = await oembed(chanOf(e.list) ? 'https://www.youtube.com/watch?v=' + e.ids[0] : 'https://www.youtube.com/playlist?list=' + e.list), n = chanOf(e.list) ? d.author_name : d.title;
-    if (n) { e.name = String(n).slice(0, 100); keepLists(); document.querySelectorAll(`.nm[data-list="${e.list}"]`).forEach(x => { x.textContent = e.name; }); } } catch { }
+    if (n) { e.name = String(n).slice(0, 100); keepLists(); document.querySelectorAll(`.nm[data-list="${e.list}"]`).forEach(x => { x.textContent = e.name; }); drawAll(); } } catch { }
 }
 const nameText = e => e.name || (chanOf(e.list) ? '頻道 ' + chanOf(e.list).slice(0, 8) + '…' : '播放清單');
 
