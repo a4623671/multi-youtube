@@ -68,8 +68,8 @@ body{display:flex;flex-direction:column}
 .pic iframe{position:absolute;border:0;left:0;top:0;width:100%;height:100%;transform-origin:0 0;background:#000}
 .cell.web iframe{background:#fff}
 .cell.link .strip{box-shadow:inset 0 0 0 2px var(--text)}
-/* 只在按住名牌拖曳的那一刻，讓經過的播放器不接滑鼠，放開就恢復；平常點影片完全照 YouTube 的 */
-.dragging iframe{pointer-events:none}
+/* 只在滑鼠按住名牌的那段時間，讓經過的播放器不接滑鼠，放開就恢復；平常點影片完全照 YouTube 的 */
+.pressing iframe,.dragging iframe{pointer-events:none}
 .dragging,.dragging *{cursor:grabbing!important}
 .cell.held .strip{opacity:.45}
 .cell.drop .strip,.cell.drop.on .strip{background:#fff;color:#111} .cell.drop .strip :is(.no,button,.bad){background:none;color:#111}
@@ -520,9 +520,9 @@ let drag = null, arr = null, swapped = 0;       // drag：正在拖的名牌　a
 function grabber(n, o) {
   let g = null, last = 0, lx = 0, ly = 0;
   const go = () => { g.on = true; clearTimeout(g.t); try { n.setPointerCapture(g.id); } catch { } document.body.classList.add('dragging'); o.start(); o.over(g.x, g.y); };
-  const stop = ok => { const w = g; g = null; if (!w) return; clearTimeout(w.t); if (w.on) { document.body.classList.remove('dragging'); ok ? o.end(w.x, w.y) : o.end(); } return w; };
-  n.addEventListener('pointerdown', e => { if (e.button || !e.isPrimary || !o.can(e)) return; stop(); g = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, touch: e.pointerType === 'touch' }; if (g.touch) g.t = setTimeout(go, 350); else try { n.setPointerCapture(g.id); } catch { } });
-  n.addEventListener('pointermove', e => { if (!g || e.pointerId !== g.id) return; g.x = e.clientX; g.y = e.clientY; if (g.on) return o.over(g.x, g.y); if (Math.hypot(g.x - g.x0, g.y - g.y0) > (g.touch ? 10 : 6)) g.touch ? stop() : go(); });
+  const stop = ok => { const w = g; g = null; if (!w) return; clearTimeout(w.t); document.body.classList.remove('pressing'); if (w.on) { document.body.classList.remove('dragging'); ok ? o.end(w.x, w.y) : o.end(); } return w; };
+  n.addEventListener('pointerdown', e => { if (e.button || !e.isPrimary || !o.can(e)) return; stop(); g = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, touch: e.pointerType === 'touch' }; if (g.touch) g.t = setTimeout(go, 350); else { document.body.classList.add('pressing'); try { n.setPointerCapture(g.id); } catch { } } });
+  n.addEventListener('pointermove', e => { if (!g || e.pointerId !== g.id) return; if (!g.touch && !(e.buttons & 1)) return void stop(); g.x = e.clientX; g.y = e.clientY; if (g.on) return o.over(g.x, g.y); if (Math.hypot(g.x - g.x0, g.y - g.y0) > (g.touch ? 10 : 6)) g.touch ? stop() : go(); });
   n.addEventListener('pointerup', e => { if (!g || e.pointerId !== g.id) return; const w = stop(true); if (w.on || !w.touch || !o.tap) return; const now = Date.now(); if (now - last < 400 && Math.hypot(w.x - lx, w.y - ly) < 30) { last = 0; o.tap(); } else { last = now; lx = w.x; ly = w.y; } });
   n.addEventListener('pointercancel', () => stop()); n.addEventListener('lostpointercapture', () => { if (g?.on) stop(); });
   n.addEventListener('contextmenu', e => { if (g?.touch || TOUCH) e.preventDefault(); });
