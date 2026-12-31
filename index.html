@@ -252,6 +252,12 @@ button.nm:hover{text-decoration:underline;text-underline-offset:3px}
 .mine .kind{display:block;margin-top:2px;color:var(--dim);font-size:12px}
 .mine.held{opacity:.4} .mine.before{box-shadow:inset 0 2px var(--text)} .mine.after{box-shadow:inset 0 -2px var(--text)}
 #panel.link #plist{outline:2px solid var(--text);outline-offset:-2px}
+.lists{display:flex;flex-wrap:wrap;gap:4px;padding:8px 12px 6px;max-height:122px;overflow-y:auto}
+#panel .lists button{display:flex;align-items:center;gap:6px;max-width:100%;padding:0 10px;background:var(--raise);color:var(--dim)} #panel .lists button:hover{color:var(--text)}
+#panel .lists button[aria-pressed=true]{color:var(--text);font-weight:600;box-shadow:inset 0 0 0 1px var(--dim)} .lists span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .lists .i{flex:none;width:13px;height:13px;opacity:.7}
+.ed{display:flex;flex-wrap:wrap;gap:6px;padding:6px 12px 10px} .ed input{flex:1 1 200px;min-width:0;height:32px;padding:0 8px;background:#000;border:1px solid #59615c;border-radius:2px} #panel .ed button{padding:0 12px;background:var(--raise)} #panel .ed button.go{background:var(--text);color:#111;font-weight:600}
+.mv{display:inline-flex;align-items:center;gap:6px;color:var(--dim)} .mv select{height:32px;max-width:180px;padding:0 6px;background:var(--raise);color:var(--text);border:1px solid var(--rule);border-radius:2px;font:inherit} #plist p .mv{margin-left:10px}
+.touch .ed input,.touch .mv select{height:44px;font-size:16px}
 .ways{margin:10px 12px;color:var(--dim)} .ways summary{cursor:pointer;color:var(--text);padding:6px 0} .ways p{margin:6px 0} .ways strong{color:var(--text)}
 .ways a.mark{display:inline-block;margin:2px 0;padding:6px 12px;border:1px dashed var(--dim);border-radius:2px;color:var(--text);text-decoration:none;font-weight:600;cursor:grab}
 .io{display:flex;gap:4px;margin:12px} #panel .io button{padding:0 10px;background:var(--raise)} #panel .io button:hover{background:var(--rule)}
@@ -269,7 +275,7 @@ body.floating>*:not(#float){display:none!important}
 body.adding{display:block;overflow:auto;background:var(--bar)} body.adding>*:not(#added){display:none!important}
 #added{padding:20px 20px 16px;font-size:15px;line-height:1.5} #added h1{margin:0 0 6px;font-size:18px} #added p{margin:0 0 12px;color:var(--dim);overflow-wrap:anywhere} #added form{display:flex;margin-bottom:12px}
 #added input{flex:1;min-width:0;height:36px;padding:0 8px;background:#000;border:1px solid #59615c;border-radius:2px 0 0 2px} #added form button{border-radius:0 2px 2px 0}
-#added button{height:36px;padding:0 14px;background:var(--raise);margin-right:6px} #added button.go{background:var(--text);color:#111;font-weight:600}
+#added .mv{display:flex;margin:0 0 14px} #added .mv select{height:36px} #added button{height:36px;padding:0 14px;background:var(--raise);margin-right:6px} #added button.go{background:var(--text);color:#111;font-weight:600}
 #addch{flex:none;display:flex;padding:8px 12px;border-top:1px solid var(--rule)}
 #addch input{flex:1;min-width:0;height:32px;padding:0 8px;background:#000;border:1px solid #59615c;border-right:0;border-radius:2px 0 0 2px}
 #addch input::placeholder{color:#8b938e}
@@ -294,6 +300,7 @@ body.phone.panel{--pw:0px}
 @media (orientation:landscape){
   body.phone.panel{flex-direction:row} .phone.panel #stage,.phone.panel.seamless #stage{height:100%;width:50%} .phone.panel #arr{width:50%;height:100%} .phone.panel #cards{max-width:100%} .phone.panel #panel{width:50%;height:100%;overflow-y:auto;display:block} .phone.panel #plist{overflow:visible}
 }
+@media (orientation:portrait){.phone.panel.blank #stage,.phone.panel.seamless.blank #stage{height:calc(116px + var(--strip-h))}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -334,9 +341,11 @@ body.phone.panel{--pw:0px}
 <aside id="guide" aria-labelledby="gt" tabindex="-1" hidden>
   <div class="gh"><h2 id="gt">使用說明</h2><button id="gclose" title="關閉（Esc）" aria-label="關閉使用說明"><svg class="i"><use href="#i-x"/></svg></button></div>
   <div id="sketch"></div>
-  <ol class="pts"><li><b>A</b><p><strong>版型</strong>選幾格，或一大格配幾個小格。</p></li><li><b>B</b><p><strong>選台</strong>從我的清單或頻道挑影片，放進你選的格子。影片旁的加號，把它存進我的清單。</p></li><li><b>C</b><p><strong>排版</strong>拖卡片排好，按「完成」，順序就固定。</p></li><li><b>D</b><p><strong>全部播放、全部暫停</strong>一次管所有格子。</p></li><li><b>E</b><p><strong>聲音</strong>數字是格子的位置，按哪個就聽哪格。大畫面永遠是 1。<span class="keys">滑鼠移上去，每格會顯示自己的號碼。</span><span class="fingers">再點一次同一個就靜音。</span></p></li><li><b>F</b><p><strong>回原位</strong>有對調時才會出現，按了就回到固定的順序。</p></li><li><b>G</b><p><strong>全螢幕</strong>畫面拼滿螢幕。<span class="keys">滑鼠推到最上緣或按 N，控制列和名字會再出現。</span><span class="fingers">點邊上的短橫條，控制列和名字會再出現。</span></p></li><li><b>H</b><p><strong>名字</strong><span class="keys">雙擊小畫面的名字，換到大畫面；拖到另一格放開，兩格對調。</span><span class="fingers">小畫面的名字點兩下，換到大畫面；長按再拖到另一格，兩格對調。</span>一次只換一組，換別的時前一組會先回去。</p></li><li><b>I</b><p><strong>影片</strong>點影片只會播放或暫停那一部。</p></li><li><b>J</b><p><strong>子母畫面</strong><span class="keys">按了就開一個浮在其他視窗上面的小視窗，播有聲音的那一格。左右箭頭換台，關掉就回到原來的格子。</span><span class="fingers">Android：按影片角落的全螢幕，再按手機的主畫面鍵，影片會縮成浮動小視窗。</span></p></li></ol>
+  <ol class="pts"><li><b>A</b><p><strong>版型</strong>選幾格，或一大格配幾個小格。</p></li><li><b>B</b><p><strong>選台</strong>從我的清單或頻道挑影片，放進你選的格子。影片旁的加號把它存進清單。</p></li><li><b>C</b><p><strong>排版</strong>拖卡片排好，按「完成」，順序就固定。</p></li><li><b>D</b><p><strong>全部播放、全部暫停</strong>一次管所有格子。</p></li><li><b>E</b><p><strong>聲音</strong>數字是格子的位置，按哪個就聽哪格。大畫面永遠是 1。<span class="keys">滑鼠移上去，每格會顯示自己的號碼。</span><span class="fingers">再點一次同一個就靜音。</span></p></li><li><b>F</b><p><strong>回原位</strong>有對調時才會出現，按了就回到固定的順序。</p></li><li><b>G</b><p><strong>全螢幕</strong>畫面拼滿螢幕。<span class="keys">滑鼠推到最上緣或按 N，控制列和名字會再出現。</span><span class="fingers">點邊上的短橫條，控制列和名字會再出現。</span></p></li><li><b>H</b><p><strong>名字</strong><span class="keys">雙擊小畫面的名字，換到大畫面；拖到另一格放開，兩格對調。</span><span class="fingers">小畫面的名字點兩下，換到大畫面；長按再拖到另一格，兩格對調。</span>一次只換一組，換別的時前一組會先回去。</p></li><li><b>I</b><p><strong>影片</strong>點影片只會播放或暫停那一部。</p></li><li><b>J</b><p><strong>子母畫面</strong><span class="keys">按了就開一個浮在其他視窗上面的小視窗，播有聲音的那一格。左右箭頭換台，關掉就回到原來的格子。</span><span class="fingers">Android：按影片角落的全螢幕，再按手機的主畫面鍵，影片會縮成浮動小視窗。</span></p></li></ol>
   <h3>把 YouTube 上看到的加進清單</h3>
   <ol class="how"><li>打開「選台」的「我的清單」，照裡面的說明設定一次。</li><li><span class="keys">之後在 YouTube 的影片頁按書籤「加到監看牆」，或把影片縮圖拖到面板。</span><span class="fingers">之後在 YouTube 按「分享」，選「監看牆」（Android）。</span></li></ol>
+  <h3>清單命名</h3>
+  <ol class="how"><li>在「我的清單」按加號，新增一份有名字的清單。新加的影片都放進你最後選的那一份。</li><li>再按一次清單的名字，就能改名或刪除。</li><li>影片旁的三個點，可以取自己的名字、換到別份或拿掉。</li></ol>
   <h3>第一次加頻道</h3>
   <ol class="how"><li>在空格貼上影片、直播、頻道或播放清單的連結，按「加入」。</li><li>連結裡有 @ 的頻道，會請你貼一次頻道 ID：打開頻道的簡介，拉到最下面，按「分享頻道」，再按「複製頻道 ID」。</li><li>貼上 UC 開頭的那串，按「加入」。之後它就在「選台」裡。</li></ol>
   <div class="keys"><h3>快速鍵</h3>
@@ -373,6 +382,8 @@ body.phone.panel{--pw:0px}
   <symbol id="i-right" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></symbol>
   <symbol id="i-loud" viewBox="0 0 16 16"><path d="M2 6h2.500L8 3v10l-3.500-3H2zM10.500 5.500a3.500 3.500 0 010 5M12.500 3.500a6.300 6.300 0 010 9"/></symbol>
   <symbol id="i-mute" viewBox="0 0 16 16"><path d="M2 6h2.500L8 3v10l-3.500-3H2zM10.500 6l4 4M14.500 6l-4 4"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 16 16"><path d="M3 13l.7-3L10.500 3.200l2.300 2.300L6 12.300z"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 16 16"><path d="M8 3.200v.1M8 8v.1M8 12.700v.1" stroke-width="2.200" stroke-linecap="round"/></symbol>
   <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
   <symbol id="i-ok" viewBox="0 0 16 16"><path d="M3 8.500l3.500 3.500L13 4.500"/></symbol>
   <symbol id="i-grip" viewBox="0 0 16 16"><path d="M3 5.500h10M3 10.500h10"/></symbol>
@@ -631,7 +642,7 @@ class Cell {
     }
     remember(this.src);
     if (visible().includes(this)) this.mount();
-    save(); drawAll();
+    save(); if (PHONE && panel.open) layout(); drawAll();
   }
   mount() {
     this.unmount(); if (!this.src) return this.showEmpty();
@@ -665,7 +676,7 @@ class Cell {
   }
   unmount() { this.ctl?.destroy(); this.ctl = null; this.ready = this.playing = this.isLive = false; this.err = null; }
   clear() { this.unmount(); this.src = null; }
-  remove() { if (zoom === this) toggleZoom(this); this.clear(); if (this.out) closeFloat(); this.showEmpty(); save(); drawAll(); this.pic.querySelector('input')?.focus(); }
+  remove() { if (zoom === this) toggleZoom(this); this.clear(); if (this.out) closeFloat(); this.showEmpty(); save(); if (PHONE && panel.open) layout(); drawAll(); this.pic.querySelector('input')?.focus(); }
   applySound() { if (!this.canSound || !this.ready) return; lastCmd = Date.now(); if (S.audio === this && !this.needTap) { this.loudAt = Date.now(); this.ctl.unmute(); } else this.ctl.mute(); }
   /* 子母畫面：播放器換視窗會重新載入，所以先記下看到哪裡，載入後從那裡接著播 */
   carry(at) { const c = this.ctl, v = at?.v || c?.current?.(); this.carryOn = v && ID.test(v) && !this.isLive ? { v, t: at?.t ?? (c?.time?.() || 0) } : null; this.want = at ? at.playing : this.playing; if (this.want) this.userStop = false; }
@@ -737,12 +748,13 @@ const visible = () => cells.slice(0, LAYOUTS[S.layout].a.length);
 const isFull = () => document.fullscreenElement ? document.fullscreenElement === document.documentElement : matchMedia('(display-mode: fullscreen)').matches;
 let topMargin = 0;
 function layout() {
+  document.body.classList.toggle('blank', PHONE && panel.open && !panel.target?.src);
   const seamless = S.hidden || isFull(); document.body.classList.toggle('seamless', seamless);
   if (!seamless) { document.body.classList.remove('peek', 'handles'); handles = false; }
   document.documentElement.style.setProperty('--bh', (seamless ? 0 : $('#bar').offsetHeight) + 'px');
   const stage = $('#stage'), solo = soloCell(), g = solo ? 0 : S.gap, d = devicePixelRatio || 1, snap = x => Math.round(x * d) / d, down = x => Math.floor(x * d + 1e-6) / d;
   let s = 0, W = stage.clientWidth, H = stage.clientHeight, L, uw, uh, ox, oy, top0 = 0;
-  const upright = H > W, packed = S.fit === 'contain' && visible().some(c => c.src ? prov(c.src).ratio : true);
+  const upright = H > W, packed = S.fit === 'contain' && !document.body.classList.contains('blank') && visible().some(c => c.src ? prov(c.src).ratio : true);
   // 名牌高度跟著螢幕大小；全螢幕叫出來時加高，隔遠也好按，但影片仍留 200px 以上
   const low = PHONE ? innerWidth < 380 ? 42 : 44 : Math.round(Math.min(44, Math.max(28, H * .03)));
   s = seamless && !handles ? 0 : low;
@@ -1028,7 +1040,7 @@ function ask() {
     oembed('https://www.youtube.com/watch?v=' + v).then(d => { titles[v] = d.title ? [String(d.title).slice(0, 200), Date.now(), 0] : [[401, 403, 404].includes(d.status) ? '這部影片不公開或不能在這裡播放' : '影片 ' + v, Date.now(), d.status ? 1 : 0]; keepLists(); keepTitle(v); }, () => { }).finally(() => { asking--; putTitle(n); ask(); });
   }
 }
-function putTitle(n) { const a = titles[n.dataset.v], t = n.querySelector('.tt'); t.textContent = a ? a[0] : '影片 ' + n.dataset.v; n.classList.toggle('dead', !!a?.[2]); }
+function putTitle(n) { const a = titles[n.dataset.v], t = n.querySelector('.tt'); t.textContent = n.dataset.own || (a ? a[0] : '影片 ' + n.dataset.v); n.classList.toggle('dead', !!a?.[2]); }
 
 /* 輪流讀清單：同一個播放器換清單，讀完就拿掉 */
 let queue = [], loader = null;
@@ -1063,7 +1075,7 @@ function openPanel(c, tab, note) {
   closeArr(); closeGuide();
   if (PHONE && zoom) toggleZoom(zoom);
   c ??= zoom || visible().find(x => !x.src) || lead() || S.audio || cells[0];
-  panel.fill = !c.src; panel.note = note || null; roster.forEach(e => { e.fail = false; });
+  panel.fill = !c.src; panel.note = note || null; panel.edit = null; roster.forEach(e => { e.fail = false; });
   panel.open = true; panel.tab = tab || mine.tab; panel.view = null;
   $('#panel').hidden = false; document.body.classList.add('panel'); $('#pick').setAttribute('aria-expanded', true); setMore(null);
   setTarget(c, tab, true); refresh(remember(c.src));
@@ -1123,6 +1135,7 @@ function chHead(e, full) {
 const lack = e => el('p', { className: e.fail ? 'bad' : '', textContent: e.fail ? '讀不到這份清單，可能沒有公開影片，或網路暫時有問題。' : '正在讀取…' });
 function drawList(only) {
   const box = $('#plist'), t = panel.target; if (!panel.open || moving) return;
+  const ei = box.querySelector('.ed input'), typed = ei && { key: ei.dataset.key, v: ei.value, on: document.activeElement === ei, a: ei.selectionStart, b: ei.selectionEnd };      // 正在打字時，背景更新不能洗掉
   const show = panel.view || (panel.tab === 'cell' ? remember(t.src) : null), top = box.scrollTop;
   if (only && show && show !== only) return;
   const out = panel.note ? [...panel.note] : [];
@@ -1132,6 +1145,7 @@ function drawList(only) {
   else if (!roster.length) out.push(el('p', { textContent: '還沒有頻道。在下面貼上頻道或播放清單的連結，之後都會列在這裡。' }));
   else roster.forEach(e => out.push(chHead(e), ...(e.ids.length ? e.ids.slice(0, 3).map(v => row(e, v)) : [lack(e)])));
   box.replaceChildren(...out); box.scrollTop = top; markNow();
+  const ni = typed && box.querySelector('.ed input'); if (ni?.dataset.key === typed?.key && ni) { ni.value = typed.v; if (typed.on) { ni.focus({ preventScroll: true }); ni.setSelectionRange(typed.a, typed.b); } }
 }
 function picked() {
   const next = panel.fill && visible().find(c => !c.src);           // 一開始是在填空格，就接著填下一格
@@ -1163,29 +1177,53 @@ async function addChannel(text) {
 /* ───────── 我的清單 ─────────
    自己存的影片、直播、播放清單和頻道，播過也留著。放在 localStorage，不用 cookie：cookie 只有 4 KB，每次開網頁還會送到伺服器。
    加入的路：貼連結、拖到面板、影片旁的加號、書籤按鈕（#add=）、手機的分享（?text=） */
-const MKEY = 'monitor-wall.mine.v1';
+const MKEY = 'monitor-wall.mine.v2', OLDKEY = 'monitor-wall.mine.v1', FIRST = '我的清單';       // v1 只有一份清單，原封不動留著
 const keyOf = s => s.k === 'video' ? 'v:' + s.v : youtube.pack(s);
-const readMine = () => {
-  const m = { tab: 'all', items: [] }; let d; try { d = JSON.parse(localStorage.getItem(MKEY)); } catch { } if (!d) return m;
-  if (d.tab === 'mine') m.tab = 'mine'; const have = new Set();
-  for (const x of Array.isArray(d.items) ? d.items.slice(0, 2000) : []) {
+const peekAt = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+function tidy(raw) {
+  const out = [], have = new Set();
+  for (const x of Array.isArray(raw) ? raw.slice(0, 2000) : []) {
     const s = typeof x?.k === 'string' && youtube.unpack(x.k); if (!s || s.k === 'handle' || have.has(keyOf(s))) continue; have.add(keyOf(s));
-    const it = { k: x.k, id: keyOf(s), s, t: typeof x.t === 'string' ? x.t.slice(0, 200) : '', at: +x.at || 0 }; m.items.push(it);
+    const it = { k: x.k, id: keyOf(s), s, t: typeof x.t === 'string' ? x.t.slice(0, 200) : '', n: typeof x.n === 'string' ? x.n.slice(0, 200) : '', at: +x.at || 0 }; out.push(it);
     if (s.k === 'video' && it.t && Date.now() - it.at < 30 * DAY) titles[s.v] ??= [it.t, it.at, 0];       // 片名超過 30 天就重新問
   }
-  return m;
-};
-let mine = { tab: 'all', items: [] }, moving = null;
-const writeMine = () => { try { localStorage.setItem(MKEY, JSON.stringify({ v: 1, tab: mine.tab, items: mine.items.map(({ k, t, at }) => ({ k, t, at })) })); return true; } catch { say('瀏覽器不讓這一頁存檔，清單沒有存下來', 'bad'); return false; } };
-const editMine = fn => { mine = readMine(); fn(mine.items); return writeMine(); };       // 別的分頁可能剛改過，先讀再改
+  return out;
+}
+/* {tab, cur, lists: [{id, name, items}]}。cur 是最後選的那份，新的都加到那裡。items 就是那一份的內容；每筆的 t 是 YouTube 的片名，n 是自己取的名字 */
+const newMine = (tab, cur, lists, old) => ({ tab, lists, old, cur: lists.some(l => l.id === cur) ? cur : lists[0].id, get list() { return this.lists.find(l => l.id === this.cur) || this.lists[0]; }, get items() { return this.list.items; } });
+function readMine() {
+  const d = peekAt(MKEY), lists = [], ids = new Set();
+  for (const l of Array.isArray(d?.lists) ? d.lists.slice(0, 200) : []) if (typeof l?.id === 'string' && !ids.has(l.id)) { ids.add(l.id); lists.push({ id: l.id, name: (typeof l.name === 'string' && l.name.trim().slice(0, 60)) || FIRST, items: tidy(l.items) }); }
+  if (lists.length) return newMine(d.tab === 'mine' ? 'mine' : 'all', d.cur, lists, +d.old || 0);
+  const o = peekAt(OLDKEY); return newMine(o?.tab === 'mine' ? 'mine' : 'all', 'a', [{ id: 'a', name: FIRST, items: tidy(o?.items) }], Date.now());
+}
+let mine = newMine('all', 'a', [{ id: 'a', name: FIRST, items: [] }], 0), moving = null;
+const writeMine = () => { try { localStorage.setItem(MKEY, JSON.stringify({ v: 2, tab: mine.tab, cur: mine.cur, old: mine.old, lists: mine.lists.map(l => ({ id: l.id, name: l.name, items: l.items.map(({ k, t, n, at }) => ({ k, t, ...(n && { n }), at })) })) })); return true; } catch { say('瀏覽器不讓這一頁存檔，清單沒有存下來', 'bad'); return false; } };
+const editMine = fn => { mine = readMine(); fn(mine.items, mine); return writeMine(); };       // 別的分頁可能剛改過，先讀再改
+/* 還開著舊版的分頁，後來加的東西會寫在 v1，打開新版時一起收進第一份 */
+function absorb() {
+  const m = readMine(), o = peekAt(OLDKEY); if (!peekAt(MKEY) || !o) return m;
+  const late = tidy(o.items).filter(x => x.at > m.old && !m.lists.some(l => l.items.some(y => y.id === x.id))); if (!late.length) return m;
+  m.lists[0].items.unshift(...late); m.old = Date.now(); mine = m; writeMine(); return m;
+}
 const isMine = s => mine.items.some(x => x.id === keyOf(s));
-const nameMine = it => it.s.k === 'video' ? titles[it.s.v]?.[0] || it.t : roster.find(e => e.list === listOf(it.s))?.name || it.t || youtube.label(it.s);
+const titleOf = it => it.s.k === 'video' ? titles[it.s.v]?.[0] || it.t : roster.find(e => e.list === listOf(it.s))?.name || it.t || youtube.label(it.s);
+const nameMine = it => it.n || titleOf(it);
+const inList = (l = mine.list) => `「${l.name}」`;
+function moveItem(id, from, to, go) {
+  editMine((_, m) => { const A = m.lists.find(l => l.id === from), B = m.lists.find(l => l.id === to), i = A?.items.findIndex(x => x.id === id) ?? -1; if (go && B) m.cur = to; if (i < 0 || !B || A === B) return; const [x] = A.items.splice(i, 1); if (!B.items.some(y => y.id === id)) B.items.unshift(x); });
+}
+/* 換到別份清單的選單，只有一份時不顯示 */
+function mover(id, from, label, done) {
+  if (mine.lists.length < 2) return []; const s = el('select', { onchange: () => done(s.value) }, ...mine.lists.map(l => el('option', { value: l.id, textContent: l.name, selected: l.id === from })));
+  s.setAttribute('aria-label', label + '哪一份清單'); return [el('label', { className: 'mv' }, label, s)];
+}
 let titleT; function keepTitle(v) {
-  const it = mine.items.find(x => x.id === 'v:' + v), a = titles[v]; if (!it || !a || a[2] || it.t === a[0]) return;
-  clearTimeout(titleT); titleT = setTimeout(() => editMine(items => items.forEach(x => { const b = x.s.k === 'video' && titles[x.s.v]; if (b && !b[2] && b[0] !== x.t) { x.t = b[0]; x.at = b[1]; } })), 500);
+  const a = titles[v], old = x => x.id === 'v:' + v && x.t !== a[0]; if (!a || a[2] || !mine.lists.some(l => l.items.some(old))) return;
+  clearTimeout(titleT); titleT = setTimeout(() => editMine((_, m) => m.lists.forEach(l => l.items.forEach(x => { const b = x.s.k === 'video' && titles[x.s.v]; if (b && !b[2] && b[0] !== x.t) { x.t = b[0]; x.at = b[1]; } }))), 500);
 }
 const plain = t => (t || '').replace(/^\(\d+\+?\)\s*/, '').replace(/\s*-\s*YouTube(?: Music)?$/, '').replace(/^YouTube$/, '').trim().slice(0, 200);
-const put = (items, s, t) => { const { start, ...r } = s, had = items.some(x => x.id === keyOf(r)); if (!had) items.push({ k: youtube.pack(r), id: keyOf(r), s: r, t: t || '', at: Date.now() }); return !had; };
+const put = (items, s, t, n) => { const { start, ...r } = s, had = items.some(x => x.id === keyOf(r)); if (!had) items.push({ k: youtube.pack(r), id: keyOf(r), s: r, t: t || '', n: (n || '').slice(0, 200), at: Date.now() }); return !had; };
 /* 把一串連結加到最上面。回傳加了哪些、哪些本來就有、哪些不行 */
 async function saveLinks(text, title) {
   const out = { add: [], had: [], bad: [] }, srcs = [], parts = text.split(/\s+/).filter(x => x && !x.startsWith('#')).slice(0, 1000);
@@ -1202,14 +1240,14 @@ const idHelp = h => [`${h} 要用頻道 ID 才加得進來。打開`, el('a', { 
 const total = o => [o.add.length && `加了 ${o.add.length} 個`, o.had.length && `${o.had.length} 個本來就有`, o.bad.length && `${o.bad.length} 個不能加`].filter(Boolean).join('，');
 async function takeLinks(text, title) {
   const o = await saveLinks(text, title), one = o.add.length + o.had.length + o.bad.length === 1, b = o.bad[0]; if (!o.add.length && !o.had.length && !b) return;
-  const it = mine.items.find(x => x.id === keyOf((o.add[0] || o.had[0]) ?? { k: 'video' }));
-  panel.note = [b?.h && !o.add.length ? el('p', { className: 'bad' }, ...idHelp(b.h)) : el('p', { className: b ? 'bad' : '', textContent: !one ? total(o) + '。' : b ? b.m : (o.add.length ? '已加進清單。' : '這個本來就在清單裡。') })];
+  const s0 = o.add[0] || o.had[0], id = s0 && keyOf(s0), said = () => [el('p', {}, (o.add.length ? `已加進${inList()}。` : `這個本來就在${inList()}裡。`), ...mover(id, mine.cur, '放到', to => { moveItem(id, mine.cur, to, true); panel.note = said(); drawList(); }))];
+  panel.note = b?.h && !o.add.length ? [el('p', { className: 'bad' }, ...idHelp(b.h))] : one && !b ? said() : [el('p', { className: b ? 'bad' : '', textContent: one ? b.m : `${inList()}${total(o)}。` })]; panel.edit = null;
   if (!panel.open) openPanel(null, 'mine', panel.note); else { panel.tab = 'mine'; panel.view = null; drawPanel(); drawList(); }
-  $('#plist').scrollTop = 0; o.add.filter(s => s.k !== 'video').forEach(s => { const e = remember(s); if (e) refresh(e); }); return it;
+  $('#plist').scrollTop = 0; o.add.filter(s => s.k !== 'video').forEach(s => { const e = remember(s); if (e) refresh(e); });
 }
 function saver(s, small) {
-  const b = el('button', { type: 'button', className: small ? 'sm' : 'act' }), draw = () => { const on = isMine(s); b.setAttribute('aria-pressed', on); b.title = on ? '從我的清單拿掉' : '加進我的清單'; b.setAttribute('aria-label', b.title); b.replaceChildren(small ? on ? '已在清單' : '加進清單' : icon(on ? 'ok' : 'plus')); };
-  b.onclick = () => { const on = isMine(s); editMine(items => { if (on) items.splice(items.findIndex(x => x.id === keyOf(s)), 1); else { const a = []; put(a, s, s.k === 'video' ? titles[s.v]?.[0] : ''); items.unshift(...a); } }); draw(); say(on ? '從我的清單拿掉了' : '已加進我的清單'); };
+  const b = el('button', { type: 'button', className: small ? 'sm' : 'act' }), draw = () => { const on = isMine(s); b.setAttribute('aria-pressed', on); b.title = on ? `從${inList()}拿掉` : `加進${inList()}`; b.setAttribute('aria-label', b.title); b.replaceChildren(small ? on ? '已在清單' : '加進清單' : icon(on ? 'ok' : 'plus')); };
+  b.onclick = () => { const on = isMine(s); editMine(items => { if (on) items.splice(items.findIndex(x => x.id === keyOf(s)), 1); else { const a = []; put(a, s, s.k === 'video' ? titles[s.v]?.[0] : ''); items.unshift(...a); } }); draw(); say(on ? `從${inList()}拿掉了` : `已加進${inList()}`); };
   draw(); return b;
 }
 const KIND = s => s.k === 'video' ? '' : s.k === 'list' ? '播放清單' : s.live ? '頻道的直播' : '頻道的最新影片';
@@ -1217,9 +1255,10 @@ function mineRow(it, i) {
   const s = it.s, list = listOf(s), v = s.k === 'video' ? s.v : roster.find(e => e.list === list)?.ids[0], name = nameMine(it);
   const n = el('button', { className: 'vid', type: 'button', onclick: () => pickSrc({ ...s }) }, v ? el('img', { src: `https://i.ytimg.com/vi/${v}/mqdefault.jpg`, alt: '', loading: 'lazy', width: 96, height: 54 }) : el('span', { className: 'ph' }, icon('list')),
     el('span', { className: 'ti' }, el('span', { className: 'tag', hidden: true }), el('span', { className: 'tt', textContent: name || '…' }), ...(KIND(s) ? [el('span', { className: 'kind', textContent: KIND(s) })] : [])));
+  if (it.n) { n.dataset.own = it.n; n.title = titleOf(it); }
   if (s.k === 'video') { n.dataset.v = v; if (titles[v]) putTitle(n); else seer.observe(n); } else { n.dataset.src = it.k; n.dataset.list = list; }
-  const h = el('button', { type: 'button', className: 'act hold', title: '拖曳排順序，或按上下鍵' }), x = el('button', { type: 'button', className: 'act', title: '從清單拿掉', onclick: () => dropMine(it) });
-  h.setAttribute('aria-label', `移動 ${name}`); h.append(icon('grip')); x.setAttribute('aria-label', `從清單拿掉 ${name}`); x.append(icon('x'));
+  const h = el('button', { type: 'button', className: 'act hold', title: '拖曳排順序，或按上下鍵' }), open = panel.edit?.key === it.id, x = el('button', { type: 'button', className: 'act more', title: '改名、換清單或拿掉', onclick: () => edit(open ? null : { key: it.id }) });
+  h.setAttribute('aria-label', `移動 ${name}`); h.append(icon('grip')); x.setAttribute('aria-label', `改名、換清單或拿掉：${name}`); x.setAttribute('aria-expanded', open); x.append(icon('dots'));
   const row = el('div', { className: 'vrow mine' }, h, n, x);
   const to = k => { editMine(items => { const a = items.findIndex(y => y.id === it.id); if (a < 0) return; const [m] = items.splice(a, 1); items.splice(Math.max(0, k > a ? k - 1 : k), 0, m); }); drawList(); };
   h.onkeydown = e => { const d = { ArrowUp: -1, ArrowDown: 2 }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); const j = Math.max(0, Math.min(mine.items.length - 1, i + (d < 0 ? -1 : 1))); to(Math.max(0, i + d)); document.querySelectorAll('#plist .hold')[j]?.focus(); };
@@ -1227,11 +1266,37 @@ function mineRow(it, i) {
     over: (x, y) => { moving.y = y; mark(); }, end: x => { const k = moving.to; clearInterval(moving.t); moving = null; document.querySelectorAll('.mine').forEach(r => r.classList.remove('before', 'after', 'held')); if (x !== undefined && k !== i && k !== i + 1) to(k); else drawList(); } });
   const mark = () => { const rows = [...document.querySelectorAll('#plist .mine')]; let k = rows.findIndex(r => { const b = r.getBoundingClientRect(); return moving.y < b.top + b.height / 2; }); if (k < 0) k = rows.length; moving.to = k; rows.forEach((r, j) => { r.classList.toggle('before', j === k); r.classList.toggle('after', k === rows.length && j === k - 1); }); };
   const roll = () => { const box = getComputedStyle($('#plist')).overflowY === 'visible' ? $('#panel') : $('#plist'), b = box.getBoundingClientRect(), d = moving.y < b.top + 36 ? -7 : moving.y > b.bottom - 36 ? 7 : 0; if (d) { box.scrollTop += d; mark(); } };
-  return row;
+  if (!open) return [row];
+  return [row, form(it.id, nameMine(it), titleOf(it), '完成', v => { editMine(items => { const y = items.find(z => z.id === it.id); if (y) y.n = v === titleOf(it) ? '' : v; }); edit(null); },
+    ...mover(it.id, mine.cur, '移到', to => { const n = mine.lists.find(l => l.id === to); moveItem(it.id, mine.cur, to); panel.note = [el('p', { textContent: `移到${inList(n)}了。` })]; edit(null); }), el('button', { type: 'button', textContent: '拿掉', onclick: () => { panel.edit = null; dropMine(it); } }))];
+}
+/* 改名用的一行：Enter 或按鈕存起來，Esc 取消 */
+function form(key, value, ph, ok, save, ...more) {
+  const i = el('input', { type: 'text', value, placeholder: ph, maxLength: 200, autocomplete: 'off', spellcheck: false }); i.dataset.key = key; i.setAttribute('aria-label', '名字');
+  i.onkeydown = e => { if (e.key === 'Escape') { e.stopPropagation(); edit(null); } };
+  return el('form', { className: 'ed', onsubmit: e => { e.preventDefault(); save(i.value.trim()); } }, i, el('button', { className: 'go', textContent: ok }), ...more);
+}
+function edit(e) { panel.edit = e; if (e) panel.note = null; document.activeElement?.blur(); drawList(); if (e) { const i = $('#plist .ed input'); i?.focus({ preventScroll: true }); i?.select(); i?.closest('.ed').scrollIntoView({ block: 'nearest' }); } }
+/* 最上面一排是清單的名字。按名字換清單，再按一次就能改名或刪除 */
+function listBar() {
+  const E = panel.edit?.key, taken = (v, me) => { if (!mine.lists.some(l => l.id !== me && l.name === v)) return false; panel.note = [el('p', { className: 'bad', textContent: `已經有「${v}」了，換一個名字。` })]; drawList(); return true; };
+  const row = el('div', { className: 'lists' }, ...mine.lists.map(l => {
+    const on = l.id === mine.cur, b = el('button', { type: 'button', title: on ? mine.lists.length > 1 ? '改名或刪除' : '改名' : `看${inList(l)}`, onclick: () => { if (on) return edit(E === 'list' ? null : { key: 'list' }); editMine((_, m) => { m.cur = l.id; }); panel.note = null; edit(null); $('#plist').scrollTop = 0; } }, el('span', { textContent: l.name }), ...(on ? [icon('pen')] : []));
+    b.setAttribute('aria-pressed', on); return b;
+  }));
+  const add = el('button', { type: 'button', title: '新增一份清單', onclick: () => edit(E === 'new' ? null : { key: 'new' }) }, icon('plus')); add.setAttribute('aria-label', '新增一份清單'); row.append(add);
+  const out = [row];
+  if (E === 'new') out.push(form('new', '', '新清單的名字', '新增', v => { v = v.slice(0, 60); if (!v || taken(v)) return; editMine((_, m) => { const id = Date.now().toString(36); m.lists.push({ id, name: v, items: [] }); m.cur = id; }); panel.note = null; edit(null); }));
+  if (E === 'list') out.push(form('list', mine.list.name, '清單的名字', '完成', v => { v = v.slice(0, 60); if (!v) return edit(null); if (taken(v, mine.cur)) return; editMine((_, m) => { m.list.name = v; }); panel.note = null; edit(null); }, ...(mine.lists.length > 1 ? [el('button', { type: 'button', textContent: '刪除這份', onclick: dropList })] : [])));
+  return out;
+}
+function dropList() {
+  const l = mine.list, i = mine.lists.indexOf(l); editMine((_, m) => { if (m.lists.length < 2) return; m.lists = m.lists.filter(x => x.id !== l.id); m.cur = m.lists[Math.min(i, m.lists.length - 1)].id; }); panel.edit = null;
+  panel.note = [el('p', {}, `刪掉了${inList(l)}${l.items.length ? `，裡面有 ${l.items.length} 個` : ''}`, el('button', { type: 'button', textContent: '放回去', onclick: () => { editMine((_, m) => { if (!m.lists.some(x => x.id === l.id)) m.lists.splice(Math.min(i, m.lists.length), 0, l); m.cur = l.id; }); panel.note = null; drawList(); } }))]; drawList(); $('#plist').scrollTop = 0;
 }
 function dropMine(it) {
-  const i = mine.items.findIndex(x => x.id === it.id); editMine(items => { const k = items.findIndex(x => x.id === it.id); if (k >= 0) items.splice(k, 1); });
-  panel.note = [el('p', {}, `拿掉了「${nameMine(it) || '影片 ' + it.s.v}」`, el('button', { type: 'button', textContent: '放回去', onclick: () => { editMine(items => { if (!items.some(x => x.id === it.id)) items.splice(Math.min(i, items.length), 0, it); }); panel.note = null; drawList(); } }))]; drawList();
+  const from = mine.cur, i = mine.items.findIndex(x => x.id === it.id); editMine(items => { const k = items.findIndex(x => x.id === it.id); if (k >= 0) items.splice(k, 1); });
+  panel.note = [el('p', {}, `拿掉了「${nameMine(it) || '影片 ' + it.s.v}」`, el('button', { type: 'button', textContent: '放回去', onclick: () => { editMine((_, m) => { const L = (m.lists.find(l => l.id === from) || m.list).items; if (!L.some(x => x.id === it.id)) L.splice(Math.min(i, L.length), 0, it); }); panel.note = null; drawList(); } }))]; drawList();
 }
 const HOME = location.origin + location.pathname, INSTALLED = matchMedia('(display-mode: standalone)').matches, APPLE = /iPhone|iPad|iPod/.test(navigator.userAgent);
 const BOOKMARK = `javascript:void((()=>{const u=${JSON.stringify(HOME)}+'#add='+encodeURIComponent(location.href)+'&t='+encodeURIComponent(document.title);window.open(u,'_blank','popup,width=460,height=300')||(location.href=u)})())`;
@@ -1248,19 +1313,26 @@ function ways(open) {
 function drawMine() {
   mine = readMine(); const n = mine.items.length, b = (t, title, onclick) => el('button', { type: 'button', textContent: t, title, onclick });
   let named = false; mine.items.forEach(it => { const e = it.s.k !== 'video' && roster.find(x => x.list === listOf(it.s)); if (e?.name && it.t !== e.name) { it.t = e.name; named = true; } }); if (named) writeMine();
-  return [...(n ? mine.items.map(mineRow) : [el('p', { textContent: '還沒有東西。在下面貼上連結，或照這樣加：' })]), ways(!n),
-    el('div', { className: 'io' }, ...(n ? [b('匯出', '存成一個檔案，可以搬到別台電腦或手機', exportMine)] : []), b('匯入', '讀取匯出的檔案，或含有 YouTube 連結的文字檔', () => $('#importf').click()))];
+  if (panel.edit && !['new', 'list'].includes(panel.edit.key) && !mine.items.some(x => x.id === panel.edit.key)) panel.edit = null;
+  return [...listBar(), ...(n ? mine.items.flatMap(mineRow) : [el('p', { textContent: '還沒有東西。在下面貼上連結，或照這樣加：' })]), ways(!n && mine.lists.every(l => !l.items.length)),
+    el('div', { className: 'io' }, ...(mine.lists.some(l => l.items.length) ? [b('匯出', '所有清單存成一個檔案，可以搬到別台電腦或手機', exportMine)] : []), b('匯入', '讀取匯出的檔案，或含有 YouTube 連結的文字檔', () => $('#importf').click()))];
 }
 function exportMine() {
-  const u = URL.createObjectURL(new Blob([JSON.stringify({ app: 'monitor-wall', v: 1, items: mine.items.map(it => ({ url: youtube.url(it.s), title: nameMine(it) })) }, null, 1)], { type: 'application/json' }));
+  const u = URL.createObjectURL(new Blob([JSON.stringify({ app: 'monitor-wall', v: 2, lists: mine.lists.map(l => ({ name: l.name, items: l.items.map(it => ({ url: youtube.url(it.s), title: titleOf(it), ...(it.n && { name: it.n }) })) })) }, null, 1)], { type: 'application/json' }));
   const d = new Date(), a = el('a', { href: u, download: `監看牆清單-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.json` }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 30000); say('清單已匯出到下載資料夾');
 }
 async function importMine(f) {
-  let text = '', named = []; try { text = await f.text(); } catch { }
-  try { const d = JSON.parse(text); if (Array.isArray(d?.items)) named = d.items.filter(x => typeof x?.url === 'string').slice(0, 2000); } catch { named = (text.match(/https?:\/\/[^\s"'<>]+/g) || []).slice(0, 2000).map(url => ({ url })); }
-  const o = { add: [], had: [], bad: [] }, srcs = named.map(x => { try { const s = parseInput(x.url); if (s.p === 'yt' && s.k !== 'handle') return [s, typeof x.title === 'string' ? plain(x.title) : '']; } catch { } o.bad.push(1); return null; }).filter(Boolean);
-  if (srcs.length) editMine(items => srcs.forEach(([s, t]) => (put(items, s, t) ? o.add : o.had).push(s)));
-  panel.note = [el('p', { className: srcs.length ? '' : 'bad', textContent: named.length ? total(o) + '。' : '這個檔案裡沒有 YouTube 連結。' })]; o.add.forEach(remember); drawList(); $('#plist').scrollTop = 0; refresh();
+  let text = '', groups = []; try { text = await f.text(); } catch { }
+  const links = a => (Array.isArray(a) ? a : []).filter(x => typeof x?.url === 'string').slice(0, 2000);
+  try { const d = JSON.parse(text); if (Array.isArray(d?.lists)) groups = d.lists.slice(0, 200).map(l => ({ name: typeof l?.name === 'string' ? l.name.trim().slice(0, 60) : '', items: links(l?.items) })); else groups = [{ items: links(d?.items) }]; }      // 舊檔案只有一份，加進現在這一份
+  catch { groups = [{ items: links((text.match(/https?:\/\/[^\s"'<>]+/g) || []).map(url => ({ url }))) }]; }
+  const o = { add: [], had: [], bad: [] }, str = x => typeof x === 'string' ? x : '', named = groups.flatMap(g => g.items); let fresh = 0;
+  const ready = groups.map(g => ({ name: g.name, items: g.items.map(x => { try { const s = parseInput(x.url); if (s.p === 'yt' && s.k !== 'handle') return [s, plain(str(x.title)), str(x.name).trim()]; } catch { } o.bad.push(1); return null; }).filter(Boolean) })), srcs = ready.flatMap(g => g.items);
+  if (srcs.length || ready.some(g => g.name)) editMine((_, m) => ready.forEach((g, i) => {
+    let l = g.name ? m.lists.find(x => x.name === g.name) : m.list; if (!l) { if (m.lists.length === 1 && !m.list.items.length && m.list.name === FIRST) { l = m.list; l.name = g.name; } else { m.lists.push(l = { id: Date.now().toString(36) + i, name: g.name, items: [] }); fresh++; } }
+    g.items.forEach(([s, t, n]) => (put(l.items, s, t, n) ? o.add : o.had).push(s));
+  }));
+  panel.note = [el('p', { className: srcs.length ? '' : 'bad', textContent: named.length || fresh ? `${[total(o), fresh && `多了 ${fresh} 份清單`].filter(Boolean).join('，')}。` : '這個檔案裡沒有 YouTube 連結。' })]; panel.edit = null; o.add.forEach(remember); drawList(); $('#plist').scrollTop = 0; refresh();
 }
 { const f = el('input', { type: 'file', id: 'importf', accept: '.json,.txt,.html,.csv,application/json,text/plain', hidden: true }); f.onchange = () => { if (f.files[0]) importMine(f.files[0]); f.value = ''; }; document.body.append(f); }
 /* 從別的視窗拖連結到面板：只存起來，不播放。拖到其他地方就不理，免得整面牆被那個網址換掉 */
@@ -1275,8 +1347,8 @@ const hello = 'BroadcastChannel' in window ? new BroadcastChannel('monitor-wall'
 function listen() {
   if (hello) hello.onmessage = e => { if (e.data === 'anyone?') hello.postMessage('wall'); };
   addEventListener('storage', e => {
-    if (e.key !== MKEY) return; const old = new Set(mine.items.map(x => x.id)); mine = readMine(); const add = mine.items.filter(x => !old.has(x.id)); add.forEach(x => remember(x.s));
-    if (panel.open) { if (panel.tab === 'mine') { drawList(); refresh(); } } if (add.length) say(add.length > 1 ? `我的清單多了 ${add.length} 個` : `已加進我的清單：${nameMine(add[0]) || youtube.label(add[0].s)}`);
+    if (e.key !== MKEY) return; const all = () => mine.lists.flatMap(l => l.items.map(x => ({ x, l, key: l.id + ' ' + x.id }))), old = new Set(all().map(a => a.key)); mine = readMine(); const hits = all().filter(a => !old.has(a.key)), add = hits.map(a => a.x); add.forEach(x => remember(x.s));
+    if (panel.open) { if (panel.tab === 'mine') { drawList(); refresh(); } } if (add.length) say(add.length > 1 ? `清單多了 ${add.length} 個` : `已加進${inList(hits[0].l)}：${nameMine(add[0]) || youtube.label(add[0].s)}`);
   });
 }
 /* 書籤按鈕開的小視窗 */
@@ -1289,8 +1361,13 @@ async function addPage() {
     const o = await saveLinks(u, plain(t)), b = o.bad[0], s = o.add[0] || o.had[0], open = await there;
     if (s) {
       if (!o.ok) return show('沒有加進去', '瀏覽器不讓這一頁存檔，可能是無痕視窗。', shut);
-      const it = mine.items.find(x => x.id === keyOf(s)); show(o.add.length ? '已加進我的清單' : '本來就在清單裡', nameMine(it) || youtube.label(s), ...(open ? [shut] : [wallB, shut]));
-      if (window.opener || history.length < 2) setTimeout(() => window.close(), open ? 1500 : 5000); return;
+      const it = mine.items.find(x => x.id === keyOf(s)); let bye;
+      const quit = ms => { clearTimeout(bye); if (window.opener || history.length < 2) bye = setTimeout(() => window.close(), ms); }, tell = () => {
+        const pick = mover(it.id, mine.cur, '放到', to => { moveItem(it.id, mine.cur, to, true); tell(); quit(1500); });
+        show(o.add.length ? `已加進${inList()}` : `本來就在${inList()}裡`, nameMine(it) || youtube.label(s), ...pick, ...(open ? [shut] : [wallB, shut]));
+        pick[0]?.addEventListener('pointerdown', () => clearTimeout(bye)); pick[0]?.addEventListener('focusin', () => clearTimeout(bye));      // 正在選清單就不要自己關掉
+      };
+      tell(); quit(!open ? 5000 : mine.lists.length > 1 ? 4000 : 1500); return;
     }
     if (b?.h) {
       const i = el('input', { type: 'text', placeholder: '貼上 UC 開頭的頻道 ID', autocomplete: 'off', spellcheck: false }); i.setAttribute('aria-label', '頻道 ID');
@@ -1298,10 +1375,10 @@ async function addPage() {
     }
     show('這一頁不能加', b?.other || !/^https?:/.test(u) ? '這顆書籤要在 YouTube 的影片或播放清單頁按。' : '這一頁不是影片或播放清單。打開想加的那一部，再按一次書籤。', shut);
   };
-  mine = readMine(); await add(q.get('add') || '', q.get('t'));
+  mine = absorb(); await add(q.get('add') || '', q.get('t'));
 }
 $('#pclose').onclick = closePanel;
-$('#tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (!b) return; panel.tab = b.dataset.tab; panel.view = panel.note = null; if (panel.tab !== 'cell' && mine.tab !== panel.tab) { mine = readMine(); mine.tab = panel.tab; writeMine(); } drawPanel(); drawList(); $('#plist').scrollTop = 0; refresh(panel.tab === 'cell' ? remember(panel.target.src) : null); };
+$('#tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (!b) return; panel.tab = b.dataset.tab; panel.view = panel.note = panel.edit = null; if (panel.tab !== 'cell' && mine.tab !== panel.tab) { mine = readMine(); mine.tab = panel.tab; writeMine(); } drawPanel(); drawList(); $('#plist').scrollTop = 0; refresh(panel.tab === 'cell' ? remember(panel.target.src) : null); };
 $('#addch').onsubmit = e => { e.preventDefault(); addChannel($('#addch input').value); };
 
 $('#intro').textContent = PHONE ? '名字點兩下換到大畫面，長按再拖就和那一格對調。點數字，聽那一格。按「選台」，換影片。' : '雙擊名字換到大畫面，拖名字就和那一格對調。按數字，聽那一格的聲音。按「選台」，換影片。';
@@ -1415,7 +1492,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Tab') tabbed = Date.now();
   if (e.ctrlKey || e.metaKey || e.altKey || $('dialog[open]')) return;
   const t = e.target, typing = t.matches?.('input[type=text],input[readonly]'), onCtl = t.matches?.('button,a,input');
-  if (typing) return;
+  if (typing || t.matches?.('select')) return;
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   const dg = /^(?:Digit|Numpad)([1-9])$/.exec(e.code)?.[1];
   if (k === 'Escape' && arr) return closeArr(); if (k === 'Escape' && guide) return closeGuide();
@@ -1472,7 +1549,7 @@ if (location.protocol === 'file:') $('#fileDlg').showModal();
 if (/^#add=/.test(location.hash)) addPage();
 else if (location.hash === '#float' && window !== window.top) floatPage();
 else {
-  mine = readMine(); listen(); boot();
+  mine = absorb(); listen(); boot();
   // 手機的「分享」把連結放在 text，有時在 title
   const q = new URLSearchParams(location.search), got = ['url', 'text', 'title'].map(k => /https?:\/\/\S+/.exec(q.get(k) || '')?.[0]).find(Boolean);
   if (['url', 'text', 'title'].some(k => q.has(k))) { history.replaceState(null, '', location.pathname + location.hash); got ? takeLinks(got) : say('分享過來的內容裡沒有連結', 'bad'); }
