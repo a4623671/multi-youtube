@@ -256,6 +256,15 @@ button.nm:hover{text-decoration:underline;text-underline-offset:3px}
 .ways a.mark{display:inline-block;margin:2px 0;padding:6px 12px;border:1px dashed var(--dim);border-radius:2px;color:var(--text);text-decoration:none;font-weight:600;cursor:grab}
 .io{display:flex;gap:4px;margin:12px} #panel .io button{padding:0 10px;background:var(--raise)} #panel .io button:hover{background:var(--rule)}
 #plist p button{margin-left:8px;padding:0 8px;background:var(--raise);color:var(--text)}
+@media (max-width:1500px){#pip span{display:none}}
+/* 子母畫面的小視窗：播放器在上，自己的按鈕排在它下面，不蓋住它 */
+body.floating>*:not(#float){display:none!important}
+#float{position:fixed;inset:0;display:flex;flex-direction:column;background:#000}
+#fbox{flex:1;min-width:200px;min-height:200px;position:relative} #fbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#fbar{flex:none;display:flex;align-items:center;gap:2px;height:40px;padding:0 4px;background:var(--strip)} #fbar.on{background:var(--on);color:var(--on-text)}
+#fbar button{height:32px;min-width:32px;padding:0 6px;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap} #fbar button:hover{background:#0003} #fbar:not(.on) button:hover{background:var(--raise)}
+#fbar .no{font:600 14px var(--num);padding:0 6px} #fbar .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px} #fbar button.tap{background:var(--on);color:var(--on-text);font-weight:600}
+@media (max-height:239px){#float{flex-direction:column-reverse;justify-content:flex-end}}
 /* 書籤按鈕開的小視窗：只告訴你加進去了沒有，不載入整面牆 */
 body.adding{display:block;overflow:auto;background:var(--bar)} body.adding>*:not(#added){display:none!important}
 #added{padding:20px 20px 16px;font-size:15px;line-height:1.5} #added h1{margin:0 0 6px;font-size:18px} #added p{margin:0 0 12px;color:var(--dim);overflow-wrap:anywhere} #added form{display:flex;margin-bottom:12px}
@@ -299,6 +308,7 @@ body.phone.panel{--pw:0px}
   <div class="grp"><button id="mine" hidden>存成我的</button><button id="back" hidden>回到我的</button></div>
   <div class="grp" id="homeg" hidden><button id="home" title="每一格都回到排好的位置（R）"><svg class="i"><use href="#i-home"/></svg>回原位</button></div>
   <div class="grp"><button id="set" aria-expanded="false"><svg class="i"><use href="#i-set"/></svg>設定</button></div>
+  <div class="grp" id="pipg" hidden><button id="pip" aria-pressed="false" title="子母畫面：浮在其他視窗上面（I）" aria-label="子母畫面"><svg class="i"><use href="#i-pip"/></svg><span>子母畫面</span></button></div>
   <div class="grp"><button id="ask" aria-expanded="false" title="使用說明（?）" aria-label="使用說明"><svg class="i"><use href="#i-ask"/></svg></button></div>
   <div class="grp"><button id="full" title="全螢幕（F）"><svg class="i"><use href="#i-full"/></svg><span>全螢幕</span></button></div>
   <div class="sub" id="layouts" role="group" aria-label="版型"></div>
@@ -324,13 +334,13 @@ body.phone.panel{--pw:0px}
 <aside id="guide" aria-labelledby="gt" tabindex="-1" hidden>
   <div class="gh"><h2 id="gt">使用說明</h2><button id="gclose" title="關閉（Esc）" aria-label="關閉使用說明"><svg class="i"><use href="#i-x"/></svg></button></div>
   <div id="sketch"></div>
-  <ol class="pts"><li><b>A</b><p><strong>版型</strong>選幾格，或一大格配幾個小格。</p></li><li><b>B</b><p><strong>選台</strong>從我的清單或頻道挑影片，放進你選的格子。影片旁的加號，把它存進我的清單。</p></li><li><b>C</b><p><strong>排版</strong>拖卡片排好，按「完成」，順序就固定。</p></li><li><b>D</b><p><strong>全部播放、全部暫停</strong>一次管所有格子。</p></li><li><b>E</b><p><strong>聲音</strong>數字是格子的位置，按哪個就聽哪格。大畫面永遠是 1。<span class="keys">滑鼠移上去，每格會顯示自己的號碼。</span><span class="fingers">再點一次同一個就靜音。</span></p></li><li><b>F</b><p><strong>回原位</strong>有對調時才會出現，按了就回到固定的順序。</p></li><li><b>G</b><p><strong>全螢幕</strong>畫面拼滿螢幕。<span class="keys">滑鼠推到最上緣或按 N，控制列和名字會再出現。</span><span class="fingers">點邊上的短橫條，控制列和名字會再出現。</span></p></li><li><b>H</b><p><strong>名字</strong><span class="keys">雙擊小畫面的名字，換到大畫面；拖到另一格放開，兩格對調。</span><span class="fingers">小畫面的名字點兩下，換到大畫面；長按再拖到另一格，兩格對調。</span>一次只換一組，換別的時前一組會先回去。</p></li><li><b>I</b><p><strong>影片</strong>點影片只會播放或暫停那一部。</p></li></ol>
+  <ol class="pts"><li><b>A</b><p><strong>版型</strong>選幾格，或一大格配幾個小格。</p></li><li><b>B</b><p><strong>選台</strong>從我的清單或頻道挑影片，放進你選的格子。影片旁的加號，把它存進我的清單。</p></li><li><b>C</b><p><strong>排版</strong>拖卡片排好，按「完成」，順序就固定。</p></li><li><b>D</b><p><strong>全部播放、全部暫停</strong>一次管所有格子。</p></li><li><b>E</b><p><strong>聲音</strong>數字是格子的位置，按哪個就聽哪格。大畫面永遠是 1。<span class="keys">滑鼠移上去，每格會顯示自己的號碼。</span><span class="fingers">再點一次同一個就靜音。</span></p></li><li><b>F</b><p><strong>回原位</strong>有對調時才會出現，按了就回到固定的順序。</p></li><li><b>G</b><p><strong>全螢幕</strong>畫面拼滿螢幕。<span class="keys">滑鼠推到最上緣或按 N，控制列和名字會再出現。</span><span class="fingers">點邊上的短橫條，控制列和名字會再出現。</span></p></li><li><b>H</b><p><strong>名字</strong><span class="keys">雙擊小畫面的名字，換到大畫面；拖到另一格放開，兩格對調。</span><span class="fingers">小畫面的名字點兩下，換到大畫面；長按再拖到另一格，兩格對調。</span>一次只換一組，換別的時前一組會先回去。</p></li><li><b>I</b><p><strong>影片</strong>點影片只會播放或暫停那一部。</p></li><li><b>J</b><p><strong>子母畫面</strong><span class="keys">按了就開一個浮在其他視窗上面的小視窗，播有聲音的那一格。左右箭頭換台，關掉就回到原來的格子。</span><span class="fingers">Android：按影片角落的全螢幕，再按手機的主畫面鍵，影片會縮成浮動小視窗。</span></p></li></ol>
   <h3>把 YouTube 上看到的加進清單</h3>
   <ol class="how"><li>打開「選台」的「我的清單」，照裡面的說明設定一次。</li><li><span class="keys">之後在 YouTube 的影片頁按書籤「加到監看牆」，或把影片縮圖拖到面板。</span><span class="fingers">之後在 YouTube 按「分享」，選「監看牆」（Android）。</span></li></ol>
   <h3>第一次加頻道</h3>
   <ol class="how"><li>在空格貼上影片、直播、頻道或播放清單的連結，按「加入」。</li><li>連結裡有 @ 的頻道，會請你貼一次頻道 ID：打開頻道的簡介，拉到最下面，按「分享頻道」，再按「複製頻道 ID」。</li><li>貼上 UC 開頭的那串，按「加入」。之後它就在「選台」裡。</li></ol>
   <div class="keys"><h3>快速鍵</h3>
-  <dl><dt>1 到 9</dt><dd>聽那一格</dd><dt>0</dt><dd>靜音</dd><dt>空白鍵</dt><dd>全部播放或暫停</dd><dt>P</dt><dd>播放或暫停大畫面。按住 P 再按數字，就是那一格</dd><dt>Shift+數字</dt><dd>和大畫面對調</dd><dt>R</dt><dd>回原位</dd><dt>L</dt><dd>選台</dd><dt>F</dt><dd>全螢幕</dd><dt>N</dt><dd>全螢幕時叫出名字</dd><dt>Z</dt><dd>只看一格，再按一次回來</dd><dt>H</dt><dd>隱藏控制列</dd><dt>?</dt><dd>打開或關閉這份說明</dd></dl></div>
+  <dl><dt>1 到 9</dt><dd>聽那一格</dd><dt>0</dt><dd>靜音</dd><dt>空白鍵</dt><dd>全部播放或暫停</dd><dt>P</dt><dd>播放或暫停大畫面。按住 P 再按數字，就是那一格</dd><dt>Shift+數字</dt><dd>和大畫面對調</dd><dt>R</dt><dd>回原位</dd><dt>L</dt><dd>選台</dd><dt>F</dt><dd>全螢幕</dd><dt>N</dt><dd>全螢幕時叫出名字</dd><dt>I</dt><dd>子母畫面</dd><dt>Z</dt><dd>只看一格，再按一次回來</dd><dt>H</dt><dd>隱藏控制列</dd><dt>?</dt><dd>打開或關閉這份說明</dd></dl></div>
 </aside>
 <aside id="panel" aria-label="選台" hidden>
   <div class="head"><div id="map" role="group" aria-label="要在哪一格播放"></div><h2 id="to" aria-live="polite"></h2><button id="pclose" title="收起（Esc）" aria-label="收起選台面板"><svg class="i"><use href="#i-x"/></svg></button><p id="toinfo"></p></div>
@@ -342,6 +352,7 @@ body.phone.panel{--pw:0px}
 </aside>
 
 <section id="added" hidden aria-live="polite"></section>
+<section id="float" hidden><div id="fbox"></div><div id="fbar"></div></section>
 <dialog id="shareDlg" aria-labelledby="st"><h2 id="st">分享連結</h2><p>瀏覽器不允許自動複製，請按 Ctrl+C。</p><input id="shareIn" readonly aria-label="分享連結"><button class="close">關閉</button></dialog>
 <dialog id="fileDlg" aria-labelledby="ft"><h2 id="ft">請改用網址開啟這一頁</h2>
   <p>現在是直接點開檔案。YouTube 播放器收不到來源網址，會顯示「錯誤 153」而不能播放。</p>
@@ -357,6 +368,11 @@ body.phone.panel{--pw:0px}
   <symbol id="i-home" viewBox="0 0 16 16"><path d="M3 5.500h6.500a3.500 3.500 0 010 7H5M5.800 2.500l-3 3 3 3"/></symbol>
   <symbol id="i-list" viewBox="0 0 16 16"><path d="M2 3h4.500v3.500H2zM2 9.500h4.500V13H2zM9 3.500h5M9 6h3.500M9 10h5M9 12.500h3.500"/></symbol>
   <symbol id="i-x" viewBox="0 0 16 16"><path d="M3.500 3.500l9 9M12.500 3.500l-9 9"/></symbol>
+  <symbol id="i-pip" viewBox="0 0 16 16"><path d="M7 12.500H2v-9h12V7"/><path fill="currentColor" d="M9 9h5v3.500H9z"/></symbol>
+  <symbol id="i-left" viewBox="0 0 16 16"><path d="M10 3L5 8l5 5"/></symbol>
+  <symbol id="i-right" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></symbol>
+  <symbol id="i-loud" viewBox="0 0 16 16"><path d="M2 6h2.500L8 3v10l-3.500-3H2zM10.500 5.500a3.500 3.500 0 010 5M12.500 3.500a6.300 6.300 0 010 9"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 16 16"><path d="M2 6h2.500L8 3v10l-3.500-3H2zM10.500 6l4 4M14.500 6l-4 4"/></symbol>
   <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
   <symbol id="i-ok" viewBox="0 0 16 16"><path d="M3 8.500l3.500 3.500L13 4.500"/></symbol>
   <symbol id="i-grip" viewBox="0 0 16 16"><path d="M3 5.500h10M3 10.500h10"/></symbol>
@@ -434,7 +450,7 @@ const youtube = {
   url: s => 'https://www.youtube.com/' + (s.k === 'video' ? 'watch?v=' + s.v + (s.list ? '&list=' + s.list : '')
     : s.k === 'list' ? 'playlist?list=' + s.list : (s.k === 'channel' ? 'channel/' + s.c : encodeURI(s.h)) + (s.live ? '/live' : '')),
   mount(box, src, on) {
-    const q = new URLSearchParams({ enablejsapi: 1, playsinline: 1, rel: 0, hl: 'zh-TW', mute: 1, disablekb: 1, fs: 0 });      // fs：關掉它自己的全螢幕，連點兩下才不會離開整面牆
+    const q = new URLSearchParams({ enablejsapi: 1, playsinline: 1, rel: 0, hl: 'zh-TW', mute: 1, disablekb: 1, fs: TOUCH ? 1 : 0 });      // fs：電腦上關掉它自己的全螢幕，連點兩下才不會離開整面牆。手機要留著，Android 的子母畫面從那裡開始
     if (location.origin.startsWith('http')) q.set('origin', location.origin);
     let path = 'videoseries';
     if (src.k === 'video') { path = src.v; if (src.list) q.set('list', src.list); if (src.start) q.set('start', src.start); }
@@ -442,7 +458,7 @@ const youtube = {
     else if (src.live) { path = 'live_stream'; q.set('channel', src.c); }
     else q.set('list', 'UU' + src.c.slice(2));       // 頻道的「所有上傳影片」清單
     const f = el('iframe', { title: 'YouTube 播放器', src: `https://www.youtube.com/embed/${path}?${q}`, referrerPolicy: 'strict-origin-when-cross-origin' });
-    f.allow = 'autoplay; encrypted-media; picture-in-picture; clipboard-write; web-share';
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; clipboard-write; web-share' + (TOUCH ? '; fullscreen' : ''); if (TOUCH) f.allowFullscreen = true;
     box.append(f);
     let pl = null, dead = false, ready = false;
     const info = () => { const d = pl.getVideoData?.(); if (d && (d.title || d.author)) on.info(d); };
@@ -464,7 +480,7 @@ const youtube = {
     return {
       play: () => call('playVideo'), pause: () => call('pauseVideo'), mute: () => call('mute'), unmute: () => call('unMute'),
       isMuted: () => ready ? call('isMuted') !== false : true,
-      list: () => call('getPlaylist') || null, current: () => call('getVideoData')?.video_id || null, playAt: i => call('playVideoAt', i),
+      list: () => call('getPlaylist') || null, current: () => call('getVideoData')?.video_id || null, time: () => call('getCurrentTime') || 0, playAt: i => call('playVideoAt', i),
       next: src.k === 'list' || src.list || (src.k === 'channel' && !src.live) ? () => call('nextVideo') : null,
       destroy() { dead = true; try { pl?.destroy(); } catch { } box.replaceChildren(); },
     };
@@ -621,8 +637,9 @@ class Cell {
     this.unmount(); if (!this.src) return this.showEmpty();
     if (this.src.k === 'handle') return void this.set(this.src, this.want);
     const mine = this.src, guard = fn => (...a) => { if (this.src === mine && this.ctl) fn(...a); };
-    this.pic.replaceChildren(); this.err = null;
-    this.ctl = prov(this.src).mount(this.pic, this.src, {
+    this.pic.replaceChildren(); this.err = null; this.needTap = false;
+    const from = this.carried(), out = this.out && fl?.api; if (out) this.showOut();
+    this.ctl = (out ? on => out.mount(from, on) : on => prov(from).mount(this.pic, from, on))({
       ready: guard(() => {
         this.ready = true;
         // 影片不在清單的前 200 支裡時，播放器會改播清單第一支，所以拿掉清單只播這一支
@@ -630,6 +647,7 @@ class Cell {
         harvest(this); this.applySound(); if (this.want) this.ctl.play(); this.want = false; }),
       state: guard((s, really) => {
         const was = this.playing; this.playing = s === 'play'; if (really) this.err = null;
+        if (this.out && was && !this.playing && !this.userStop && Date.now() - this.loudAt < 1500) this.askTap();
         // 在播放器裡點出播放或暫停後，馬上把焦點拿回來，接著按的鍵才會有反應
         if (was !== this.playing) { this.flip = Date.now(); if (inFrame && this.pic.contains(inFrame)) setTimeout(release, 60, inFrame); }
         if (this.playing && !was) { this.applySound(); hold(); } this.drawStrip();
@@ -638,7 +656,7 @@ class Cell {
         const live = !!d.isLive, title = this.src.k === 'channel' && d.author && !d.title ? d.author : [d.author, d.title].filter(Boolean).join('：');
         if (title !== this.src.title || live !== this.isLive) { this.src.title = title; this.isLive = live; this.drawStrip(); drawBar(); save(); }
       }),
-      error: guard((m, soft) => { this.err = m; this.soft = !!soft; this.drawStrip(); }),
+      error: guard((m, soft) => { if (this.out && soft) return this.askTap(); this.err = m; this.soft = !!soft; this.drawStrip(); }),
       refused: guard(() => {
         this.pic.replaceChildren(el('div', { className: 'empty' }, el('p', { className: 'bad', textContent: `${new URL(this.src.u).hostname} 不允許被放進別的網頁。` }), el('p', {}, '這是對方網站的設定，這一頁改不了。', el('a', { href: this.src.u, target: '_blank', rel: 'noopener', textContent: '在新分頁開啟' }))));
       }),
@@ -647,8 +665,17 @@ class Cell {
   }
   unmount() { this.ctl?.destroy(); this.ctl = null; this.ready = this.playing = this.isLive = false; this.err = null; }
   clear() { this.unmount(); this.src = null; }
-  remove() { if (zoom === this) toggleZoom(this); this.clear(); this.showEmpty(); save(); drawAll(); this.pic.querySelector('input')?.focus(); }
-  applySound() { if (!this.canSound || !this.ready) return; lastCmd = Date.now(); S.audio === this ? this.ctl.unmute() : this.ctl.mute(); }
+  remove() { if (zoom === this) toggleZoom(this); this.clear(); if (this.out) closeFloat(); this.showEmpty(); save(); drawAll(); this.pic.querySelector('input')?.focus(); }
+  applySound() { if (!this.canSound || !this.ready) return; lastCmd = Date.now(); if (S.audio === this && !this.needTap) { this.loudAt = Date.now(); this.ctl.unmute(); } else this.ctl.mute(); }
+  /* 子母畫面：播放器換視窗會重新載入，所以先記下看到哪裡，載入後從那裡接著播 */
+  carry(at) { const c = this.ctl, v = at?.v || c?.current?.(); this.carryOn = v && ID.test(v) && !this.isLive ? { v, t: at?.t ?? (c?.time?.() || 0) } : null; this.want = at ? at.playing : this.playing; if (this.want) this.userStop = false; }
+  carried() {
+    const s = this.src, k = this.carryOn; this.carryOn = null; if (!k || s.p !== 'yt' || s.live) return s;
+    const list = listOf(s), start = Math.floor(k.t); return { p: 'yt', k: 'video', v: k.v, ...(list && { list }), ...(start > 0 && { start }) };
+  }
+  showOut() { this.pic.replaceChildren(el('div', { className: 'empty' }, el('p', { textContent: '這一格正在子母畫面播放。' }), el('button', { className: 'pickb', textContent: '放回來', onclick: () => closeFloat() }))); }
+  // 瀏覽器要在小視窗裡點過一次才准有聲音，擋下來就先靜音播，請使用者點一下
+  askTap() { this.needTap = true; this.ctl.mute(); this.ctl.play(); drawFloat(); }
   showNote(t) { this.pic.replaceChildren(el('div', { className: 'empty' }, el('p', { textContent: t }))); }
   form(value, ph, btn) {
     const inp = el('input', { type: 'text', value: value || '', placeholder: ph, spellcheck: false, autocomplete: 'off' }); inp.setAttribute('aria-label', `第 ${this.slot} 格的連結`);
@@ -681,6 +708,7 @@ class Cell {
       const label = prov(s).label(s), name = el('span', { className: 'name', title: this.err ? `${this.err}｜${label}` : label });
       name.append(this.err ? el('span', { className: this.soft ? '' : 'bad', textContent: this.err }) : label);
       if (!zoom && visible().length > 1) name.title = `${small ? this === cells[0] ? '雙擊就全部回原位，' : '雙擊換到大畫面，' : hasMain() && away() ? '雙擊就全部回原位，' : ''}拖到另一格就對調\n${name.title}`;
+      if (this.out) out.push(el('span', { className: 'live gone', textContent: '子母畫面' }));
       if (this.isLive && !this.err) out.push(el('span', { className: 'live', textContent: '直播中' }));
       const h = visible().indexOf(this); if (h >= 0 && placed()[h] !== this) out.push(el('span', { className: 'live gone', textContent: '暫換', title: `按「回原位」會回到位置 ${h + 1}` }));
       out.push(name);
@@ -690,7 +718,7 @@ class Cell {
       out.push(b('x', 'x', '移除', () => this.remove()));
     }
     st.replaceChildren(...out); const act = small && s && !zoom; st.tabIndex = act ? 0 : -1; if (act) { st.setAttribute('role', 'group'); st.setAttribute('aria-label', `${this.slot}，按 Enter 和大畫面對調`); } else { st.removeAttribute('role'); st.removeAttribute('aria-label'); }
-    if (focus) st.querySelector(`[data-k="${focus}"]`)?.focus();
+    if (focus) st.querySelector(`[data-k="${focus}"]`)?.focus(); if (this.out) drawFloat();
   }
   /* 三種縮放只改 iframe 的大小和位置，不在播放器上面蓋任何東西 */
   fit() {
@@ -807,7 +835,7 @@ function setLayout(k) {
   const now = visible(); if (arr) closeArr(); if (S.at >= now.length) S.at = null;
   S.now = S.now && before.every(c => now.includes(c)) ? [...S.now, ...now.filter(c => !before.includes(c))] : null;      // 格數變少就回到排好的順序
   before.filter(c => !now.includes(c)).forEach(c => { const p = c.playing; c.unmount(); c.want = p; });
-  now.filter(c => !before.includes(c)).forEach(c => c.src ? c.mount() : c.showEmpty());
+  now.filter(c => !before.includes(c)).forEach(c => c.src ? c.mount() : c.showEmpty()); if (fl?.cell && !now.includes(fl.cell)) closeFloat();
   layout(); syncSound(); drawAll(); save();
 }
 function setFit(f) { S.fit = f; layout(); drawBar(); save(); say('畫面：' + FIT_NAME[f]); }
@@ -824,6 +852,65 @@ function closeArr(ok) {
   if (ok) { cells = [...n, ...cells.filter(c => !n.includes(c))]; S.now = null; }
   hold(); layout(); syncSound(); drawAll(); if (ok) { save(); visible().forEach(c => c.src || c.pic.querySelector('input')?.setAttribute('aria-label', `第 ${c.slot} 格的連結`)); say('已固定這個順序'); }
 }
+/* ───────── 子母畫面（電腦）─────────
+   Chrome 的 Document Picture-in-Picture：一個永遠在最上面的小視窗，一次只能有一個，關掉這一頁它也會關。
+   小視窗本身是 about:blank，直接放 YouTube 播放器會因為沒有來源網址而出現錯誤 153，
+   所以裡面先放一個自己的頁面（#float），播放器再放在那一頁裡。格子的控制照舊，只是播放器住在小視窗。 */
+const CANFLOAT = 'documentPictureInPicture' in window && !TOUCH;
+let fl = null;       // {win, api, cell, last, t}
+const isYT = c => c?.src?.p === 'yt';
+const floatable = () => placed().filter(isYT);
+async function openFloat() {
+  if (fl) return closeFloat();
+  const c = [zoom, S.audio, lead(), ...floatable().filter(x => x.playing), ...floatable()].find(isYT); if (!c) return say('先放一部影片，才能開子母畫面');
+  let win; try { win = await documentPictureInPicture.requestWindow({ width: 480, height: 310 }); } catch { return say('瀏覽器沒有開出子母畫面，請再按一次', 'bad'); }
+  const me = fl = { win, api: null, cell: null, last: null };
+  win.addEventListener('pagehide', () => { if (fl === me) closeFloat(true); });
+  win.document.title = '監看牆'; win.document.body.style.cssText = 'margin:0;background:#000;overflow:hidden';
+  const f = win.document.createElement('iframe'); f.title = '子母畫面'; f.allow = 'autoplay; encrypted-media'; f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0'; f.src = location.origin + location.pathname + '#float';
+  f.onload = () => {
+    if (fl !== me) return; let api; try { api = f.contentWindow.FL; } catch { } if (!api) { closeFloat(); return say('子母畫面沒有載入成功，請再按一次', 'bad'); }
+    me.api = api; api.on = { step, back: () => closeFloat(), play: () => { if (me.cell?.ctl?.play) { me.cell.want = false; toggleCell(me.cell); } }, sound: () => { const x = me.cell; if (!x) return; if (x.needTap) { x.needTap = false; S.audio === x ? x.applySound() : setAudio(x); drawFloat(); } else setAudio(S.audio === x ? null : x); } };
+    if (isYT(c) && visible().includes(c)) sendOut(c); else closeFloat();
+  };
+  win.document.body.append(f); $('#pip').setAttribute('aria-pressed', true);
+  me.t = setInterval(() => { const x = me.cell; if (x?.ready) me.last = { v: x.ctl.current?.(), t: x.ctl.time?.() || 0, playing: x.playing }; }, 400);
+}
+function sendOut(c) { c.carry(); fl.cell = c; fl.last = null; c.out = true; c.mount(); drawAll(); }
+/* 播放器搬回牆上原來的格子。小視窗已經關掉時，用最後記到的時間 */
+function bringBack(gone) {
+  const c = fl.cell; if (!c) return; fl.cell = null;
+  if (c.src && c.ctl) gone && fl.last ? c.carry(fl.last) : c.carry();
+  try { c.unmount(); } catch { c.ctl = null; } c.out = c.needTap = false;
+  if (visible().includes(c)) c.src ? c.mount() : c.showEmpty();
+}
+function closeFloat(gone) {
+  if (!fl) return; const me = fl; clearInterval(me.t); bringBack(gone); fl = null; $('#pip').setAttribute('aria-pressed', false); drawAll(); if (!gone) me.win.close();
+}
+/* 小視窗裡換台：依牆上的位置輪流，聲音跟著換過去 */
+function step(d) {
+  const L = floatable(), i = L.indexOf(fl?.cell); if (!fl?.api || L.length < 2 || i < 0) return;
+  const next = L[(i + d + L.length) % L.length], loud = S.audio === fl.cell; bringBack(); if (loud) S.audio = next; sendOut(next); syncSound(); save();
+}
+function drawFloat() {
+  const c = fl?.cell; if (!c || !fl.api) return; try { fl.api.draw({ no: c.slot, name: c.err || youtube.label(c.src), bad: !!c.err, playing: c.playing, loud: S.audio === c && !c.needTap, tap: c.needTap, many: floatable().length > 1 }); } catch { }
+}
+/* 小視窗裡的那一頁 */
+function floatPage() {
+  document.body.classList.add('floating'); $('#float').hidden = false; const bar = $('#fbar');
+  const b = (k, title, ic, fn, txt) => { const n = el('button', { title, onclick: () => fn() }); n.dataset.k = k; n.setAttribute('aria-label', title); n.append(icon(ic), ...(txt ? [txt] : [])); return n; }, go = (k, ...a) => FL.on?.[k]?.(...a);
+  window.FL = {
+    on: null, mount: (src, on) => { const x = $('#fbox'); x.replaceChildren(); return youtube.mount(x, src, on); },
+    draw(d) {
+      const had = document.activeElement?.dataset?.k; bar.className = d.loud ? 'on' : '';
+      bar.replaceChildren(...(d.many ? [b('prev', '上一台', 'left', () => go('step', -1)), b('next', '下一台', 'right', () => go('step', 1))] : []), el('span', { className: 'no', textContent: d.no }), el('span', { className: 'name', textContent: d.name, title: d.name }),
+        b('play', d.playing ? '暫停' : '播放', d.playing ? 'pause' : 'play', () => go('play')), b('snd', d.tap ? '按一下開聲音' : d.loud ? '靜音' : '開聲音', d.loud ? 'loud' : 'mute', () => go('sound'), d.tap ? '開聲音' : ''), b('back', '放回監看牆', 'x', () => go('back')));
+      if (d.tap) bar.querySelector('[data-k=snd]').classList.add('tap'); if (had) bar.querySelector(`[data-k="${had}"]`)?.focus();
+    },
+  };
+  document.addEventListener('keydown', e => { const k = { ' ': ['play'], ArrowLeft: ['step', -1], ArrowRight: ['step', 1], m: ['sound'] }[e.key]; if (k && !(e.key === ' ' && e.target.matches('button'))) { e.preventDefault(); e.stopImmediatePropagation(); go(...k); } }, true);
+}
+
 /* 使用說明 */
 const mark = (k, x, y) => `<g class="pt"><circle cx="${x}" cy="${y}" r="9"/><text x="${x}" y="${y + 4}">${k}</text></g>`;
 const shape = (c, x, y, w, h) => `<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
@@ -834,11 +921,11 @@ const sketch = () => PHONE
   ? `<svg viewBox="0 0 320 384" role="img" aria-label="監看牆的示意圖">${shape('bar', 0, 0, 320, 108)}${word('版型', 8, 40)}${word('選台', 48, 40)}${word('排版', 88, 40)}${PLAY(134, 36)}${STOP(164, 36)}${word('全螢幕', 276, 40)}
      ${shape('on', 6, 52, 52, 28)}${shape('btn', 62, 52, 52, 28)}${shape('btn', 118, 52, 52, 28)}${word('靜音', 186, 70)}${shape('btn', 248, 52, 66, 28)}${word('回原位', 264, 70)}
      ${shot(0, 112, 320, 160, 26, 1)}${shot(0, 276, 159, 108, 26)}${shot(161, 276, 159, 108, 26)}
-     ${mark('A', 19, 16)}${mark('B', 59, 16)}${mark('C', 99, 16)}${mark('D', 152, 16)}${mark('G', 293, 16)}${mark('E', 88, 94)}${mark('F', 281, 94)}${mark('H', 128, 371)}${mark('I', 124, 185)}</svg>`
+     ${mark('A', 19, 16)}${mark('B', 59, 16)}${mark('C', 99, 16)}${mark('D', 152, 16)}${mark('G', 293, 16)}${mark('E', 88, 94)}${mark('F', 281, 94)}${mark('H', 128, 371)}${mark('I', 124, 185)}<path class="g" d="M296 231v-4h4M304 227h4v4M308 235v4h-4M300 239h-4v-4"/>${mark('J', 302, 211)}</svg>`
   : `<svg viewBox="0 0 360 236" role="img" aria-label="監看牆的示意圖">${shape('bar', 0, 0, 360, 52)}${word('版型', 8, 19)}${word('選台', 39, 19)}${word('排版', 70, 19)}${PLAY(103, 15)}${STOP(121, 15)}
-     ${shape('on', 143, 6, 18, 18)}${shape('btn', 164, 6, 18, 18)}${shape('btn', 185, 6, 18, 18)}${shape('btn', 206, 6, 18, 18)}${shape('btn', 254, 6, 44, 18)}${word('回原位', 260, 19)}${WIDE(338, 15)}
+     ${shape('on', 143, 6, 18, 18)}${shape('btn', 164, 6, 18, 18)}${shape('btn', 185, 6, 18, 18)}${shape('btn', 206, 6, 18, 18)}${shape('btn', 248, 6, 44, 18)}${word('回原位', 254, 19)}${WIDE(338, 15)}<path class="g" d="M316 19h-7v-9h12v4"/><path fill="#e7e9e5" d="M317 15h6v5h-6z"/>
      ${shot(0, 56, 238, 180, 18, 1)}${shot(240, 56, 120, 89, 18)}${shot(240, 147, 120, 89, 18)}
-     ${mark('A', 19, 38)}${mark('B', 50, 38)}${mark('C', 81, 38)}${mark('D', 115, 38)}${mark('E', 183, 38)}${mark('F', 276, 38)}${mark('G', 344, 38)}${mark('H', 322, 136)}${mark('I', 92, 137)}</svg>`;
+     ${mark('A', 19, 38)}${mark('B', 50, 38)}${mark('C', 81, 38)}${mark('D', 115, 38)}${mark('E', 183, 38)}${mark('F', 270, 38)}${mark('G', 344, 38)}${mark('J', 316, 38)}${mark('H', 322, 136)}${mark('I', 92, 137)}</svg>`;
 let guide = false;
 function openGuide() {
   if (panel.open) closePanel(); closeArr(); setMore(null); guide = true;
@@ -873,7 +960,7 @@ function drawArr() {
 }
 function toggleZoom(c) {
   if (zoom) { visible().forEach(x => { if (x.resume) { x.ctl?.play?.(); x.resume = false; } }); zoom = null; }
-  else if (c?.src) { zoom = c; visible().forEach(x => { if (x !== c && x.playing) { x.resume = true; x.ctl?.pause?.(); } }); }
+  else if (c?.src) { zoom = c; visible().forEach(x => { if (x !== c && x.playing && !x.out) { x.resume = true; x.ctl?.pause?.(); } }); }
   layout(); drawAll(); say(zoom ? '按 Z 或 Esc 回到所有畫面' : '');
 }
 function toggleCell(c) { c.applySound(); const p = c.userStop = c.playing; p ? c.ctl.pause() : c.ctl.play(); say(`${p ? '暫停' : '播放'} ${c.slot} ${prov(c.src).label(c.src).split('：')[0]}`); }
@@ -1238,7 +1325,7 @@ function readHash() {
 }
 const clean = s => { if (!s || typeof s !== 'object') return null; try { const p = prov(s), r = p?.unpack(p.pack(s)); if (r && typeof s.title === 'string') r.title = s.title; return r || null; } catch { return null; } };
 function apply(d) {
-  if (panel.open) closePanel(); closeArr(); zoom = null; S.at = null; cells.forEach(c => { c.clear(); c.want = false; });
+  if (panel.open) closePanel(); closeArr(); closeFloat(); zoom = null; S.at = null; cells.forEach(c => { c.clear(); c.want = false; });
   S.layout = LAYOUTS[d?.layout] ? d.layout : PHONE ? '1x2' : '2x2';
   const big = PHONE && LAYOUTS[S.layout].a.length > 6; if (PHONE && !PHONE_KEYS.includes(S.layout)) S.layout = PHONE_KEYS.find(k => LAYOUTS[k].a.length >= Math.min(6, LAYOUTS[S.layout].a.length)); S.fit = FITS.includes(d?.fit) ? d.fit : 'contain';
   S.gap = Number.isFinite(d?.gap) ? Math.max(0, Math.min(24, Math.round(d.gap))) : 2;
@@ -1301,6 +1388,7 @@ $('#arrange').onclick = () => arr ? closeArr() : openArr(); $('#arrok').onclick 
   row.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) { numOver = true; setNums(true); hot(e.target.closest('#audios button:not(.mute)')); } });
   row.addEventListener('focusout', () => { if (!row.matches(':hover')) { numOver = false; hot(null); showNums(200); } });
   row.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') showNums(2500); }); }
+$('#pipg').hidden = !CANFLOAT; $('#pip').onclick = openFloat;
 $('#pick').onclick = () => panel.open ? closePanel() : openPanel();
 $('#fits').onclick = e => { const b = e.target.closest('[data-fit]'); if (b) setFit(b.dataset.fit); };
 $('#gap').oninput = e => setGap(+e.target.value);
@@ -1346,6 +1434,7 @@ document.addEventListener('keydown', e => {
   else if (k === '[' || k === ']') { setGap(S.gap + (k === ']' ? 1 : -1)); say(`線寬 ${S.gap}px`); }
   else if (k === 'l') { panel.open ? closePanel() : openPanel(); return; }
   else if (k === 'Escape' && panel.open) return closePanel();
+  else if (k === 'i') { if (CANFLOAT) openFloat(); }
   else if (k === 'z') toggleZoom(zoom || lead() || S.audio);
   else if (k === '?') { guide ? closeGuide() : openGuide(); return; }
   else if (k === 'Escape' && zoom) toggleZoom(zoom);
@@ -1381,6 +1470,7 @@ setInterval(() => {
 
 if (location.protocol === 'file:') $('#fileDlg').showModal();
 if (/^#add=/.test(location.hash)) addPage();
+else if (location.hash === '#float' && window !== window.top) floatPage();
 else {
   mine = readMine(); listen(); boot();
   // 手機的「分享」把連結放在 text，有時在 title
