@@ -19,6 +19,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 PAGE = Path(__file__).resolve().with_name("index.html")
+EXTRA = {"manifest.webmanifest": "application/manifest+json", "icon-192.png": "image/png", "icon-512.png": "image/png", "icon-mask.png": "image/png"}
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36"
 YOUTUBE = "https://www.youtube.com/"
 CHANNEL = re.compile(r"(@|c/|user/)[^\s/?#]{1,100}")
@@ -83,6 +84,8 @@ class Handler(BaseHTTPRequestHandler):
         q = dict(urllib.parse.parse_qsl(url.query))
         if url.path in ("/", "/index.html"):
             return self.reply(200, "text/html; charset=utf-8", PAGE.read_bytes())
+        if url.path[1:] in EXTRA:
+            return self.reply(200, EXTRA[url.path[1:]], PAGE.with_name(url.path[1:]).read_bytes())
         # 只回應這一頁自己發的請求，別的網站不能借用
         if url.path.startswith("/api/") and self.headers.get("Sec-Fetch-Site") == "same-origin":
             data = {"/api/resolve": lambda: resolve(q.get("channel", "")),
